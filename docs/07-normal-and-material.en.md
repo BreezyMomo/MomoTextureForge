@@ -66,3 +66,25 @@ For fire, smoke or slash trails over backgrounds, choose **Effect preview** inst
 Choose **Export… → Output content → Normal**. Changing the preview channel does not automatically change export settings, preventing an inspection step from changing delivery output.
 
 The export is still a flat normal-map image. In your engine, import it as a normal map and connect it to a material that supports normals. The consuming application determines the direction convention.
+
+## 6. Effect tests
+
+Choose **Preview mode → Effect preview**, select a test, then open **Test settings**. Play or scrub the timeline while adjusting the controls. Press Esc or choose Close to dismiss the panel. The background, blend, test controls and exposure affect only the preview. They leave your project and exports untouched.
+
+![Crystal shards at Impact used as particles with alpha and additive blending](images/en/effect-lab-particles.png)
+
+> Callouts: 1 Choose Particles; 2 Open Test settings; 3 Adjust count, lifetime, size, spin and gravity; 4 Simulate HDR and bloom; 5 Scrub to compare alpha and additive blending.
+
+Open [Frost nova · Crystal shards](13-effect-presets.en.md#complete-ability-effects), stay on the initial Impact frame and choose **Particles**. Keep the dark background and both blend modes visible. Increase the particle count until bright centers merge in the additive view. Try smaller particles or lower the preview exposure to see when individual particles become distinct again.
+
+| Test | What to inspect |
+| --- | --- |
+| Single sprite | Check the silhouette and transparent edges. Under **Target size**, choose Relative or display the long side at 32, 64 or 128 device pixels. If a small pane clips a fixed-size sprite, switch to a single blend mode. |
+| Overlap | Stack 2–6 copies and adjust their spread and time offset. Zero offset shares one frame. A nonzero offset samples each copy separately in seconds and wraps across the animation period. Compare simultaneous and staggered bursts. |
+| Particles | Adjust count, lifetime, gravity, scale variation and random spin. Particles share the current texture frame while each trajectory and fade evolves independently. Fixed pixel sizes set the reference emission area. Particle scale and variation determine the individual sizes. |
+| Trail | Wrap a horizontal texture along an arc. Adjust its angle, width, taper and scrolling speed. Reverse scrolling to test UV direction or set it to zero to inspect the mapping. |
+| Dissolve | Use luma × alpha or alpha from the current texture to dissolve a test swatch, darkest areas first. Progress follows the current timeline by default. Disable following to adjust the threshold manually and inspect the rim width. |
+
+**Background → Local scene** accepts PNG, JPEG and WebP files up to 32 MB and 16,777,216 pixels. The centered image covers each viewport and stays in memory on the current page. It is excluded from your personal library, project, exports and MCP preview captures. MCP uses a dark backdrop instead. To release the image, clear the scene, reset the effect preview or reload the page.
+
+Enable **Simulate HDR and bloom** to adjust exposure, highlight extraction above the threshold, tone mapping and bloom using the floating-point texture where available. The panel indicates the limits of 8-bit input on other devices. Verify final colors and dynamic range in your target engine. Staggered copies, pixel readbacks and bloom add overhead. Reduce the copy count or target size to lighten the workload.

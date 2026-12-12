@@ -16,10 +16,10 @@ try{
  const result=await page.evaluate(async()=>{
   const {TreeRenderer}=await import('./tree-renderer.js'),{effectSamples}=await import('./effect-samples.js'),{project,sanitizeTree,cloneNode,node}=await import('./tree-model.js'),{encodePNG}=await import('./encoders.js');
   const r=new TreeRenderer(document.createElement('canvas')),report=[],size=128;
-  const sheet=document.createElement('canvas');sheet.width=4*200;sheet.height=3*224;const ctx=sheet.getContext('2d');ctx.fillStyle='#121c28';ctx.fillRect(0,0,sheet.width,sheet.height);
+  const samples=effectSamples();
+  const sheet=document.createElement('canvas');sheet.width=4*200;sheet.height=Math.ceil(samples.length/4)*224;const ctx=sheet.getContext('2d');ctx.fillStyle='#121c28';ctx.fillRect(0,0,sheet.width,sheet.height);
   const base64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s);};
   const difference=(a,b)=>a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length;
-  const samples=effectSamples();
   try{for(const [index,sample]of samples.entries()){
    const p=project();p.root.children=[sample.root];Object.assign(p.output,sample.output);
    const draw=(t,source=p)=>{const pixels=r.draw(source,size,size,{read:true,time:t,quality:2});if(!pixels.every(Number.isFinite)||r.gl.getError())throw Error(sample.name+' GPU error');return pixels;};
@@ -59,7 +59,7 @@ try{
  await writeFile(out+'/artwork.png',Buffer.from(result.preview.split(',')[1],'base64'));
  for(const row of result.report){
   assert.ok(row.middle>.001,row.name+' visible');assert.ok(row.clear>.02,row.name+' transparent');assert.ok(row.roundtrip<1e-6,row.name+' project roundtrip');assert.ok(row.nested<1e-6,row.name+' component nesting');
-  if(['雷电打击','冰霜新星','火焰爆炸','全息护盾受击'].includes(row.name)){assert.ok(row.start<.00001,row.name+' appears from transparent');assert.ok(row.end<.00001,row.name+' fades completely');assert.ok(row.animation>.001,row.name+' evolves');}
+  if(!row.loop){assert.ok(row.start<.00001,row.name+' appears from transparent');assert.ok(row.end<.00001,row.name+' fades completely');assert.ok(row.animation>.001,row.name+' evolves');}
   else if(row.replaced!==undefined){assert.ok(row.replaced>.005,'Replaceable unit changes the pattern');assert.equal(row.originalLayout,true);}
   else{assert.ok(row.animation>.0001,row.name+' evolves');assert.ok(row.seam<.00001,row.name+' closes its loop');}
  }

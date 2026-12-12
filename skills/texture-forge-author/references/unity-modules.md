@@ -10,7 +10,7 @@
 
 原生项目和图形资源 ZIP 会携带图形的 Shader/HLSL、参数映射、导入器和必要依赖。图形文件在 `shaders/资源哈希/`；作品使用的后处理在 `engine-shaders/effects/效果ID/`。`manifest.json` 的资源描述符列出精确路径。内容完整性随资源校验，改名不改变实现绑定；算法变化会使旧绑定失效。
 
-组合与手绘 Shader 下载附带的 `source-project.zip` 只保存主画布与实际依赖，不复制编辑器的整个图形列表。`source.archiveSHA256` 标识传入快照（无快照时标识包内参考项目）；`packagedArchiveSHA256` 校验包内参考项目。原生项目保存仍保留其图形列表。
+组合与手绘 Shader 下载附带的 `source-project.zip` 只保存主画布与实际依赖，不复制整个个人图库。`source.archiveSHA256` 标识传入快照（无快照时标识包内参考项目）；`packagedArchiveSHA256` 校验包内参考项目。网页“文件 → 保存项目”同样只打包作品所用资源。备份个人图库需另外保留当前图库文件夹或导出资源包。
 
 不需要浏览器即可提取已提供的源码：
 

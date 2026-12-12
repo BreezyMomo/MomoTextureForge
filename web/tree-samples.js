@@ -1,5 +1,6 @@
 import {contentEffectSamples} from './content-effect-samples.js';
-import {node,project,cloneNode} from './tree-model.js';
+import {node,project,cloneNode,exportFrameCount} from './tree-model.js';
+import {exportReviewPlan} from './export-review-plan.js';
 import {vfxPresets} from './vfx-presets.js';
 import {effectSamples} from './effect-samples.js';
 import {creativeEffectSamples} from './creative-effect-samples.js';
@@ -14,6 +15,23 @@ function buildSamples(){
  return [pulse,seal,summon].map(root=>({name:root.name,root}));
 }
 export function sampleProject(index=2){const p=project();p.root.children=[cloneNode(buildSamples()[index].root)];p.name=buildSamples()[index].name;return p;}
+
+// Fill omitted example settings before merging them with a blank project's independent duration.
+// Never resize authored examples or change output settings when opening an existing project.
+export function exampleOutput(settings,defaults){
+ const output={...defaults,...settings};
+ output.exportSeconds=settings?.exportSeconds??output.seconds;
+ output.frames=exportFrameCount(output);
+ if(settings?.width==null&&settings?.height==null&&settings?.seconds!=null){
+  const plan=exportReviewPlan(output);
+  if(!plan.valid&&plan.recommended){
+   output.width=plan.recommended.frameWidth;
+   output.height=plan.recommended.frameHeight;
+   if(settings.columns==null)output.columns=plan.recommended.columns;
+  }
+ }
+ return output;
+}
 
 const color=(n,high)=>{n.color={mode:'own',fill:'solid',low:high,high};return n;};
 const shape=(type,name,size,tint)=>{const n=color(node('shape',type),tint);n.name=name;n.transform.width=n.transform.height=size;return n;};

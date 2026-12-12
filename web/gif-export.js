@@ -3,6 +3,7 @@ import {GIFEncoder,quantize,applyPalette} from './vendor/gifenc.js';
 import {exportFrameProgress,exportFrameSeconds} from './tree-model.js';
 import {messageError} from './message-catalog.js';
 import {gifSettings} from './gif-settings.js';
+import {sequenceBudget} from './sequence-budget.js';
 const byte=value=>Math.round(Math.max(0,Math.min(1,Number.isFinite(value)?value:0))*255);
 function rgbaBytes(pixels,width,height){
  if(pixels.length!==width*height*4)throw messageError('export.gifInvalidPixels');
@@ -34,8 +35,8 @@ function indexFrame(rgba,palette,width,settings,alpha){
 export async function exportGIF(project,{render,stage=()=>{}}){
  const output=project.output,{width,height}=output,plan=gifPlan(output),settings=gifSettings(output.gif),alpha=output.alpha!==false;
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>4096||height>4096)throw messageError('export.gifInvalidSize');
- if(plan.frames>10000)throw messageError('editor.moreThanFramesReduceFPSOrDuration');
- if(width*height*plan.frames>33554432)throw messageError('editor.frameSequenceExceedsTheTotalPixelBudget');
+ const {issues}=sequenceBudget(width,height,plan.frames);
+ if(issues.length)throw messageError(issues[0]);
  let palette;
  if(settings.palette==='global'){
   const count=Math.min(12,plan.frames),scale=Math.min(1,128/Math.max(width,height)),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale)),samples=new Uint8Array(w*h*4*count);

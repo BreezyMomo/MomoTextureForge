@@ -58,8 +58,12 @@ export function animatablePaths(n){const paths=['shapeClock.value','shapeClock.s
  paths.push(...[...EFFECT_PARAMETERS.keys()].filter(path=>path.startsWith('postEffects.')));
  for(let i=0;i<(CLOCK_TYPES.get(n.type)?.defaults.length??16);i++)if(fieldSpec(n,'params.'+i)&&n.kind==='shape')paths.push('params.'+i);for(let i=0;i<59;i++)if(fieldSpec(n,'arrange.'+i))paths.push('arrange.'+i);for(const kind of ['shape','layout'])for(let i=0;i<(n.bezier?.[kind]?.length??0);i++)paths.push('bezier.'+kind+'.'+i);return [...new Set(paths)].filter(p=>!p.startsWith('shapeClock.')||n.kind==='shape'&&CLOCK_TYPES.get(n.type)?.usesTime);
 }
-export const ANIMATION_TEMPLATES=[['pulse','呼吸缩放'],['fade','淡入淡出'],['rotate','旋转一周'],['pop','弹出'],['slide','横向进入'],['uv','UV滚动']];
+export const ANIMATION_TEMPLATES=['pulse','fade','rotate','pop','slide','uv','charge','impact','afterglow','shock'].map(id=>[id,'studio.template.'+id]);
 export function templateTracks(n,name){const absolute=(keys,ease='smooth')=>({mode:'absolute',ease,keys}),w=n.transform.width,h=n.transform.height;
+ if(name==='charge')return {opacity:absolute([[0,0],[.55,n.opacity*.4],[.84,n.opacity],[1,0]])};
+ if(name==='impact')return {opacity:absolute([[0,0],[.045,n.opacity],[.11,n.opacity*.92],[.29,n.opacity*.22],[1,0]])};
+ if(name==='afterglow')return {opacity:absolute([[0,0],[.15,n.opacity],[.5,n.opacity*.38],[.8,n.opacity*.12],[1,0]])};
+ if(name==='shock')return {...Object.fromEntries([['width',w],['height',h]].map(([p,v])=>['transform.'+p,absolute([[0,0],[.15,v*.45],[.5,v*.88],[1,v]],'linear')])),opacity:absolute([[0,0],[.09,n.opacity],[.45,n.opacity*.65],[1,0]])};
  if(name==='pulse')return Object.fromEntries([['width',w],['height',h]].map(([p,v])=>['transform.'+p,absolute([[0,v*.65],[.5,v],[1,v*.65]])]));
  if(name==='fade')return {opacity:absolute([[0,0],[.2,n.opacity],[.8,n.opacity],[1,0]])};
  if(name==='rotate')return {'transform.rotation':absolute([[0,n.transform.rotation],[1,n.transform.rotation+360]],'linear')};

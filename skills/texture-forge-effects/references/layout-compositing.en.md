@@ -54,7 +54,7 @@ Expand fixes the current arrangement into nodes, retaining internal animation an
 
 ## New-arrangement workflows and limits
 
-Examples → New arrangements contains thirteen demonstrations: seamless halo, boundary comparison, cross-cell dots, puzzle connectors/corners, single-piece grid, colored board, border lights, contour dots, herringbone, basket weave, fading dots, wave lines and connected pipes. Open editable canvases, select outer nodes and inspect Transform / Layout. Puzzle pieces can be edited independently.
+In **Examples → Example category → Arrangements**, choose the replaceable dot array to swap direct children, the boundary comparison to inspect overflow, or the star contour lights to follow a silhouette. Click **Edit on canvas** for a separate copy and inspect the outer node in Transform / Layout. Individual puzzle pieces in the colored board can be edited separately. See [group controls](animation-export.en.md) to link layer positions, solid colors or different properties.
 
 Contour layouts require groups. First child is the source, later children decorations. Final alpha is sampled at fixed 256×256, including holes. Threshold/normal offset select and shift boundaries; source visibility draws it once. Opaque images yield rectangular contours; remove their background or use luminance masks first. Fine detail is sampling-limited and export resolution does not rearrange it. Border/contour support count/spacing, offset and orientation.
 
@@ -176,7 +176,7 @@ Height to normal converts current height into node colors while retaining alpha 
 
 ### Creative style effects
 
-These ten creative styles share the node stack with the other post-effects. Open **Composition examples → Composition practice → Creative effect comparison** for the original and all ten styles. Three additional examples demonstrate Comic print, Retro handheld and Hologram glitch. Read the comparison left to right, top to bottom; select a node to inspect its settings.
+These ten creative styles share the node stack with the other post-effects. Open **Examples → Composition exercises → Creative effect comparison** for the original and all ten styles. Three additional examples demonstrate Comic print, Retro handheld and Hologram glitch. Read the comparison left to right, top to bottom; select a node to inspect its settings.
 
 | Effect | Controls and uses |
 | --- | --- |
@@ -217,7 +217,7 @@ A closed trajectory guarantees only this effect's field period. Source graphics,
 
 Uses the node's **Clip / Allow overflow / Seamless repeat** boundary. Clip and overflow sample transparent border taps rather than stretching the last opaque pixel. Overflow reserves the maximum displacement on each axis. Repeat wraps source sampling and makes the disturbance field periodic at node boundaries; the disturbance scale aligns to whole periods, and the source must still be suitable for tiling. Transparent holes remain part of the sampled input, empty content stays empty, and HDR colors are not clamped in floating-point rendering.
 
-Three **Composition examples → Composition practice** examples compare original content on the left with composited grid, ring and star distortion on the right: Heat haze distortion, Water ripple refraction and Energy turbulence. Heat haze demonstrates continuous motion; the water and energy examples use three-second and 3.6-second closed trajectories over static child graphics, making their endpoints match. Expand the right group to edit its source. Modes, settings, switches, order and keyframes travel with saved nodes/components; batch editing and pinned post-processing controls are supported.
+Three **Examples → Composition exercises** examples compare original content on the left with composited grid, ring and star distortion on the right: Heat haze distortion, Water ripple refraction and Energy turbulence. Heat haze demonstrates continuous motion; the water and energy examples use three-second and 3.6-second closed trajectories over static child graphics, making their endpoints match. Expand the right group to edit its source. Modes, settings, switches, order and keyframes travel with saved nodes/components; batch editing and pinned post-processing controls are supported.
 
 ### Dissolve, shockwave and liquid fusion
 
@@ -233,11 +233,11 @@ All three have Mix 0–1. Dissolve and fusion blend the original and processed p
 
 These effects have no automatic movement clock. Progress and parameters are evaluated directly from current keyframes. Identical source content, seed and time reproduce paused, scrubbed, reopened, previewed and exported frames. Dissolve endpoints differ and are not a seamless loop. Shockwave endpoints both preserve the source, but source content and other animations must also match for a complete loop. Loop playback and omission of a duplicate export endpoint do not guarantee seamlessness.
 
-**Composition examples → Composition practice** adds Burn dissolve comparison, Shockwave refraction comparison and Liquid fusion comparison. The left side is original content and the right side processes a composite group. The first two use three-second and 2.4-second one-shot progress animations; the drops use a 3.2-second return motion with matching endpoints. Expand the right group to edit its shapes or effects. Try Dissolve → Bloom for brighter burning edges, or Liquid fusion → Bevel relief for gel-like badges. Components preserve effect order.
+**Examples → Composition exercises** adds Burn dissolve comparison, Shockwave refraction comparison and Liquid fusion comparison. The left side is original content and the right side processes a composite group. The first two use three-second and 2.4-second one-shot progress animations; the drops use a 3.2-second return motion with matching endpoints. Expand the right group to edit its shapes or effects. Try Dissolve → Bloom for brighter burning edges, or Liquid fusion → Bevel relief for gel-like badges. Components preserve effect order.
 
 ### Hand-drawn style
 
-Open **Examples → Composition exercises → Hand-drawn heart** for a ready-made example with dark double strokes and red cross-hatching. The white background comes from canvas output settings; the effect belongs to the heart node.
+Open **Examples → Composition exercises → Hand-drawn heart** to inspect dark double strokes and red cross-hatching on the heart node. The example thumbnail uses a white backdrop. The editable canvas opens transparent.
 
 Enable **Composite → Post-processing → Hand-drawn style**. Locally bundled Rough.js traces and redraws the current result on a shape or group, in the chosen effect order. Alpha contours are the default. For opaque images, select luminance contours and adjust the contour threshold.
 

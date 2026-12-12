@@ -19,7 +19,7 @@ After setup, commands work offline without an open website. Complete works use t
 
 The shared local Streamable HTTP MCP is started by AI following the installed Skill. Users send AI the startup instructions from webpage step 2; AI prepares the runtime and runs `node scripts/texforge.mjs mcp` (`node portable-authoring-cli.mjs mcp` in a repository). After verified startup, users connect the page and configure their client in step 3. AI calls forge_pages to select a page, then forge_capture({pageId}) and inspect/resource/render. Artifacts belong to the service host.
 
-Options: `--port`, `--output-dir`, repeatable HTTPS `--origin`. The bridge only listens on127.0.0.1, default8798, supporting canvas reads and revision-checked edits. MCP uses HTTP; standard output provides startup diagnostics. See [Live editor and MCP connection](skills/texture-forge-author/references/live-editor.en.md) for setup, permissions, revision pinning and tools.
+Options: `--port`, `--output-dir`, repeatable HTTPS `--origin`. The bridge only listens on `127.0.0.1`, default port `8798`, supporting canvas reads and revision-checked edits. MCP uses HTTP; standard output provides startup diagnostics. See [Live editor and MCP connection](skills/texture-forge-author/references/live-editor.en.md) for setup, permissions, revision pinning and tools.
 
 ## Create and revise editable projects
 
@@ -28,14 +28,39 @@ node portable-authoring-cli.mjs project catalog --query ring --output test-resul
 node portable-authoring-cli.mjs project schema --output test-results/project-schema.json
 node portable-authoring-cli.mjs project create skills/texture-forge-author/references/example.project.json --output test-results/energy.zip
 node portable-authoring-cli.mjs project check test-results/energy.zip --times 0,0.5,1,1.5,2 --output test-results/energy-preview
-node portable-authoring-cli.mjs project edit test-results/energy.zip --operations changes.json --output test-results/energy-v2.zip
+```
+
+To turn the example badge into a one-shot impact, save the following as `test-results/changes.json`. The operations reference the example’s `ring` and `lightning` node IDs. With another project, read `project inspect` first.
+
+```json
+{
+  "schema": "momo.project-authoring/v1",
+  "operations": [
+    {"op": "set-project", "output": {"seconds": 1.6, "exportSeconds": 1.6, "fps": 30, "columns": 7, "loopExport": false}},
+    {"op": "animation-template", "node": "ring", "template": "shock"},
+    {"op": "animation-template", "node": "lightning", "template": "impact"}
+  ]
+}
+```
+
+```sh
+node portable-authoring-cli.mjs project edit test-results/energy.zip --operations test-results/changes.json --output test-results/energy-v2.zip
+node portable-authoring-cli.mjs project check test-results/energy-v2.zip --times 0,0.072,0.24,0.8,1.6 --size 256 --output test-results/impact-preview
 node portable-authoring-cli.mjs project unpack test-results/energy-v2.zip --output test-results/energy.document.json
 node portable-authoring-cli.mjs project pack test-results/energy.document.json --output test-results/energy-v3.zip
+node portable-authoring-cli.mjs project inspect test-results/energy-v3.zip --time 0.24 --output test-results/energy-brief.json
 ```
 
 In the downloaded Skill, use `scripts/texforge.mjs` with `references/example.project.json`. Query real graphic IDs and variable/role identities to author groups, masks, arrangement, ordered effects and tracks. Import local formulas/generators/images/SVG/official packs, or reuse a complete work as an editable component. Unpack/pack retain the native project and full dependency source, using the canonical packer to recalculate hashes and references. See [Offline project tools](skills/texture-forge-author/references/offline-projects.en.md) for operations, resource selection, units and recipes.
 
 Users choose the ZIP in **File → Open project**, edit, save and return the project to AI. Creation/editing/packing validate structure, compile every dependency and render start/midpoint samples. Read `.report.json` normalizations for clamping/format changes, then inspect multiple preview times. Inputs are not overwritten and projects are not uploaded. This delivers editable works, without promising universal game shader conversion.
+
+## Animation, inspection and delivery
+
+- Read `nativeActions.animationTemplates` from the schema. The example expands the ring with `shock` and flashes the bolt with `impact`. Each template overwrites matching tracks, preserving other paths such as the animated ring radius. `charge` and `afterglow` also shape opacity. All require a non-root target.
+- `seconds` sets the animation cycle and `exportSeconds` sets how long to record. Set both explicitly. At 30 FPS, 1.6 seconds with `loopExport:false` gives 49 frames including the endpoint. A 7 × 7 grid of 512 × 512 frames yields a 3584 × 3584 atlas. Loop export skips the endpoint and leaves one blank cell. Keep blank cells out of playback.
+- In `energy-brief.json`, look for optional `nodes[].base.markers` and `nodes[].base.groupControls`. Templates create tracks only. Add beats or links in the web editor or edit the unpacked native document before packing. See [the field examples](skills/texture-forge-author/references/offline-projects.en.md). Check the resulting node IDs, tracks and linked targets after packing.
+- `project check` samples seconds and makes reference images. For finished frames and atlases open the ZIP in the [web Export dialog](docs/08-export.en.md) or use a connected [MCP export job](docs/mcp-capabilities.en.md). The web dialog also supports layout suggestions, per-channel checks, seam and jump review, Unity guidance and optional atlas JSON. The CLI has no atlas export command. Web A/B comparisons, scene backgrounds and simulated particles stay out of output.
 
 ## Author individual formulas or generators
 

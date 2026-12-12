@@ -1,27 +1,32 @@
-import {uiError,uiText} from './ui-language.js';
+import {uiText} from './ui-language.js';
 import {interfaceLanguage} from './language.js';
-import englishHelp from './locales/help-en.js';
 import {messageText} from './message-catalog.js';
 import manual from './effects-kit-runtime.js';
-const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=uiText(text);return e;};
-const quickStart='help.quickStart.body';
-export const HELP_SECTIONS=[
- ['start',"help.quickStart",quickStart],
- ['workspace',"help.workspaceResources",manual['references/workspace.md']],
- ['layout',"help.arrangementCompositing",manual['references/layout-compositing.md']],
- ['animation',"help.animationExport",manual['references/animation-export.md']],
- ['image',"help.creatingResourcesImageProcessing",manual['references/image-editor.md']],
- ['recipes',"help.effectRecipesTroubleshooting",manual['references/recipes.md']],
+const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
+const topics=[
+ ['start','help.quickStart','help.quickStart.body'],
+ ['workspace','help.workspaceResources','workspace'],
+ ['layout','help.arrangementCompositing','layout-compositing'],
+ ['animation','help.animationExport','animation-export'],
+ ['image','help.creatingResourcesImageProcessing','image-editor'],
+ ['recipes','help.effectRecipesTroubleshooting','recipes'],
  ['license','help.licensing','help.licensing.body']
-].map(([id,title,body])=>({id,title,body}));
+];
+function manualBody(name,language){
+ const file='references/'+name+(language==='en'?'.en.md':'.md');
+ return manual[file].replace(/<!-- doc-language -->[\s\S]*?<!-- \/doc-language -->\s*/g,'');
+}
 export function helpSections(language=interfaceLanguage()){
  if(!['zh-CN','en'].includes(language))throw Error('Unsupported help language');
- return HELP_SECTIONS.map(s=>({...s,title:messageText(s.title,language),body:['start','license'].includes(s.id)?messageText(s.body,language):language==='en'?(englishHelp[s.id]??s.body):s.body}));
+ return topics.map(([id,title,source])=>({
+  id,title:messageText(title,language),
+  body:source.startsWith('help.')?messageText(source,language):manualBody(source,language)
+ }));
 }
 // Render only the small Markdown subset used by our bundled manual. All text
 // goes through textContent; no HTML from documentation is executed.
 function renderManual(host,text){
- host.replaceChildren();const lines=text.replace(/<!-- doc-language -->[\s\S]*?<!-- \/doc-language -->\s*/g,'').split('\n');let list=null;
+ host.replaceChildren();const lines=text.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|`/g,'').split('\n');let list=null;
  for(let i=0;i<lines.length;i++){
   const line=lines[i].trim();if(!line){list=null;continue;}
   const heading=/^(#{1,3}) (.+)$/.exec(line);
@@ -46,7 +51,17 @@ export function openUserHelp({onValidate,section='start'}={}){
  search.type='search';search.placeholder=uiText("help.searchFeaturesParametersOrIssuesEGMaskLoopSVG");search.setAttribute('aria-label',uiText("help.searchHelp"));
  layout.className='user-help-layout';nav.setAttribute('aria-label',uiText("help.helpContents"));article.tabIndex=0;article.setAttribute('aria-label',uiText("help.helpArticle"));status.setAttribute('role','status');
  layout.append(nav,article);dialog.append(header,search,status,layout);document.body.append(dialog);let selected=section;
- function show(section){selected=section.id;renderManual(article,section.body);article.scrollTop=0;for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.section===selected));}
+ function show(section){
+  selected=section.id;
+  renderManual(article,section.body);
+  article.scrollTop=0;
+  const query=search.value.trim().toLocaleLowerCase();
+  if(query){
+   const first=[...article.querySelectorAll('h2,h3,p,li,tr')].find(item=>item.textContent.toLocaleLowerCase().includes(query));
+   if(first)article.scrollTop=Math.max(0,first.getBoundingClientRect().top-article.getBoundingClientRect().top-12);
+  }
+  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.section===selected));
+ }
  function filter(){const q=search.value.trim().toLocaleLowerCase(),matches=helpSections().filter(s=>(s.title+' '+s.body).toLocaleLowerCase().includes(q));nav.replaceChildren();status.textContent=(q ? (matches.length ? ((uiText("help.found") + matches.length) + uiText("help.relatedChapters")) : uiText("help.noMatchingChaptersTryAnotherKeyword")) : '');status.hidden=!q;
   for(const section of matches){const b=el('button',section.title);b.dataset.section=section.id;b.onclick=()=>show(section);nav.append(b);}
   if(matches.length)show(matches.find(s=>s.id===selected)??matches[0]);else article.replaceChildren(el('p',uiText("help.trySearchingForImageParametersOrExport")));

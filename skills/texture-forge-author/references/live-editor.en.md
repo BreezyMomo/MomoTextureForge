@@ -55,7 +55,7 @@ Client formats vary; use equivalent HTTP URL and Authorization fields. The page,
 
 ## Pages, permissions and lifecycle
 
-- Users must explicitly **Connect this page** in each tab. Disabled pages cannot be discovered or read. The service does not expose the entire graphic library.
+- Users must explicitly **Connect this page** in each tab. Only connected pages are discoverable and readable. Canvas snapshots contain the work and its dependencies. Use dedicated library tools for the scope required by the task.
 - **Disconnect this page** revokes only this page and its snapshot handles. Other pages and agents continue working. Closing the connection panel keeps access enabled; closing an agent does not revoke pages.
 - Refreshing or closing a page ends its access. Enabling it again creates a new page ID. Background freezing, sleep or network loss expires the page after about 45 seconds without a heartbeat; enable it again to reconnect. Other tabs are never enabled automatically.
 - The service listens only on 127.0.0.1 and validates Host, Origin, page tokens and agent authorization headers. Production `https://breezymomo.github.io` and loopback HTTP/HTTPS origins are allowed by default. Add other deployments with repeatable `--origin https://editor.example.com`, without a path. Null-origin file: pages cannot register.
@@ -64,12 +64,12 @@ Client formats vary; use equivalent HTTP URL and Authorization fields. The page,
 
 ## Tools and revision consistency
 
-- `forge_catalog`: pass `pageId` to query actual registered graphics and graphics-list components. Supports `query`, `offset`, `limit` (1–100, default 30); `graphic` returns full definitions, parameters and GLSL. This is not the entire browser library and never triggers external downloads.
+- `forge_catalog`: pass `pageId` to query registered graphics and unified library components. Supports `query`, `offset`, `limit` (1–100, default 30); `graphic` returns full definitions, parameters and GLSL. This is not the entire browser library and never triggers external downloads.
 - `forge_schema`: pass `pageId` for the webpage's supported recipe operations, native fields, effects and animation rules instead of guessing them.
-- `forge_edit`: pass a fresh `snapshotId` and `recipe` to apply one atomic, undoable edit on its source page. Default `mode: edit` preserves the current canvas; use `mode: create` to replace it only when the user requests a new work. Invalid recipes never partially commit; changed canvas state produces a conflict. File imports through `recipe.resources` are unsupported; graphics must already be loaded and components use graphics-list IDs.
+- `forge_edit`: pass a fresh `snapshotId` and `recipe` to apply one atomic, undoable edit on its source page. Default `mode: edit` preserves the current canvas; use `mode: create` to replace it only when the user requests a new work. Invalid recipes never partially commit; changed canvas state produces a conflict. File imports through `recipe.resources` are unsupported; graphics must already be loaded and components use the returned `components[].id`.
 - `forge_pages`: discover user-enabled pages, including name, origin, page ID and connection time.
 - `forge_status`: list pages and currently queryable snapshots.
-- `forge_capture`: requires `pageId`; saves the complete main canvas as a native ZIP, effect brief and snapshot metadata, including graphic/generator source, images, masks, arrangement, tracks and effect order. Exit graphic/component preview before capturing the main canvas.
+- `forge_capture`: requires `pageId`; saves the complete main canvas as a native ZIP, effect brief and snapshot metadata, including graphic/generator source, images, masks, arrangement, tracks and effect order. Exit a trial before capturing the main canvas. Use `context:"component"` to capture the trial itself.
 - `forge_inspect`: pass `snapshotId` for tree/resource summaries, adding `nodeId` for native parameters, tracks, effects and evaluated samples. Times are seconds, at most eight.
 - `forge_resource`: read a snapshot dependency's actual definition, GLSL and public libraries using `resourceId`, retaining attribution/licenses. Images save original bytes; PNG/JPEG/WebP also return image content, SVG remains source.
 - `forge_render`: use the same `snapshotId` for a contact sheet and PNGs. Times are seconds, default 0/quarter/half/three-quarter cycle; longest edge 16–1024, default 256. Channels: color/alpha/height/normal/rgba. `nodeId` uses solo semantics without ancestors or siblings. `beforeEffect` requires a node and bypasses that effect and subsequent effects on that node. Alpha writes coverage to RGB with A=1; disable sRGB and read red for masks.
@@ -101,7 +101,7 @@ Set density parameters by variable or unique role through set-density.parameters
 
 `forge_library({pageId,query?,source?,sourceId?,kind?,offset?,limit?})` queries builtins, local originals and cached remote catalogs/downloads. Source is all/builtin/local/remote/downloaded; kind is all/formula/generator/image/composition; limit is 1–100. Exact keys retain source/version variants and expose content conflicts. Call `forge_library({pageId,key})` with a returned key for resource/dependency parameter metadata. Undownloaded remote details explicitly return detailsUnavailable; do not guess parameters.
 
-`forge_library_export({pageId,key})` writes one builtin/local/already-downloaded remote resource as an official native ZIP on the MCP host, returning its path and SHA-256. These tools do not refresh subscriptions, download external files, add graphics-list entries or change the canvas. Resource creation/import and backup restore still require dedicated interfaces; these tools do not cover all library editing.
+`forge_library_export({pageId,key})` writes one builtin/local/already-downloaded remote resource as an official native ZIP on the MCP host, returning its path and SHA-256. These tools do not refresh subscriptions, download external files, create personal resources or change the canvas. Resource creation/import and backup restore still require dedicated interfaces; these tools do not cover all library editing.
 
 `forge_library({pageId,key,includeSource:true})` additionally returns available complete native assets, GLSL and shared library text, including attribution/licenses. Image data may be large. Read actual source before editing an existing resource.
 
@@ -113,7 +113,7 @@ Set density parameters by variable or unique role through set-density.parameters
 
 - `forge_editor_state({pageId})` reads selection, playback, preview and history state without changing selection. `history.revision` identifies the undo stack version.
 - `forge_history({snapshotId,action,expectedHistoryRevision})` accepts `undo` or `redo`, a current snapshot and the just-read history revision. Canvas or history changes reject the request. Capture again after success.
-- `forge_project_open({snapshotId,inputFile})` opens a native ZIP (up to 64 MiB) or JSON (up to 4,000,000 bytes), detecting format from content at an absolute MCP-host path. It replaces the canvas as one undo step, preserves the personal graphics list and validates before replacement. ZIP includes packaged dependencies; JSON cannot carry additional assets. Use for a requested project open.
+- `forge_project_open({snapshotId,inputFile})` opens a native ZIP (up to 64 MiB) or JSON (up to 4,000,000 bytes), detecting format from content at an absolute MCP-host path. It replaces the canvas as one undo step, preserves the personal library and validates before replacement. ZIP includes packaged dependencies; JSON cannot carry additional assets. Use for a requested project open.
 - `forge_project_save({snapshotId,outputFile?,overwrite?})` saves the specified snapshot as a native ZIP. Omitting the path returns its existing file. A destination must be an absolute MCP-host path; existing files require the user-requested `overwrite:true`.
 
 For project open, `persisted:false` means the canvas was replaced but dependency persistence failed. Read `persistenceError`; do not repeat the import to probe success. After installing updated files, restart MCP, refresh/reconnect the webpage and refresh the client's tool list. Reinstalling Skill files does not replace already-running code.
@@ -155,11 +155,15 @@ Image processing also accepts trace to convert the processed bitmap to monochrom
 
 `forge_export_job({jobId,action?:status|cancel})` returns progress, errors or completed files. Completion includes absolute host path, SHA-256, source revision and format metadata. Cancel terminates the isolated renderer and workers without changing the current project or playback. At most 4 pending/running jobs; output file limit 64 MiB; native frame/pixel/precision budgets apply. Avoid busy polling; inspect the actual format and image after success.
 
+For a one-shot effect use the `forge_edit` operation `{"op":"set-project","output":{"seconds":1.6,"exportSeconds":1.6,"fps":30,"columns":7,"loopExport":false}}`. Capture again, verify `output` with `forge_inspect`, then start a job with `format:"atlas"`. The 48 intervals plus the endpoint give 49 frames in a 7 × 7 grid. Enabling loop export omits the endpoint and leaves the last cell blank. The job's `seconds` option cannot override sequence duration.
+
+Use the web Export dialog for atlas layout suggestions, memory estimates, individual RGBA views, slow seam playback and heatmaps, jump localization, Unity tips and optional `momo.texture-atlas/v1` JSON. Export jobs have no options for these features. For diagnosis, use `forge_render` on one snapshot at boundary and adjacent times, then isolate suspected layers by `nodeId`. See [project tools](project-tools.en.md) for sampling rules.
+
 ## Native editing actions and preview controls
 
 forge_edit recipes also support these native actions; fields/enums are in forge_schema.nativeActions/operations. Each recipe is one undoable transaction:
 
-- animation-template: node, template (pulse/fade/rotate/pop/slide/uv), merging template tracks while retaining unrelated tracks.
+- `animation-template` takes `node` and `template`. Read `nativeActions.animationTemplates` from `forge_schema`. Alongside `pulse/fade/rotate/pop/slide/uv`, `charge/impact/afterglow` set opacity tracks and `shock` also sets width and height. Apply only to non-root nodes. Matching tracks are replaced and other tracks are retained.
 - record-key: node, path or parameter, time, value, encoding through the existing add/multiply track mode. convert-track: node, path or parameter, mode, converting stored values while preserving evaluated animation.
 - edit-keys: edits array of id/path/from/to/value/remove/segment. Move with from/to, copy with to/value, delete with from/remove:true; collisions reject the whole batch.
 - bezier-edit: node, kind (shape/layout), action (split/extend/remove/move). split takes segment and optional t; remove takes anchor index; move takes point index/x/y and carries adjacent handles. Coordinate tracks lock these edits to preserve animation topology.
@@ -175,7 +179,9 @@ Export metadata configuredDepth is the project setting; depth/dataType describe 
 
 ## Examples, sharing and preview preferences
 
-`forge_examples({pageId})` lists built-in composition examples. Use its stable id with `forge_example_open({snapshotId,id})` for one undoable canvas replacement, retaining the personal list. Only use it when replacing the canvas is part of the task.
+`forge_examples({pageId})` lists built-in composition examples. Use its stable id with `forge_example_open({snapshotId,id})` for one undoable canvas replacement, retaining the personal library. Only use it when replacing the canvas is part of the task.
+
+For Frost nova · Crystal shards, check that the list includes `examples.frostCrystals.name`. After opening, capture again, find the actual root ID with `parent:null` in `forge_inspect({snapshotId})`, then supply that `nodeId` to read `node.base.markers`. The charge, burst, impact and decay markers fall on zero-based frames 0, 4, 12 and 32 in the first cycle. Check the beats and endpoint with `forge_render({snapshotId,times:[0,0.133333,0.4,1.066667,1.6]})`. Deliver the editable work with `forge_project_save`.
 
 `forge_project_share({snapshotId})` returns a configuration link without uploading or writing the clipboard. Custom dependencies, file pages or payloads exceeding 100000 UTF-8 bytes return a reason and `forge_project_save` alternative. A localhost link cannot be reached from another computer; the recipient may retain the fragment on their own editor URL.
 
@@ -185,13 +191,17 @@ Export metadata configuredDepth is the project setting; depth/dataType describe 
 
 `forge_workspace({pageId})` returns current/named layouts, split/float IDs, panel/preset enums and an independent revision. `forge_workspace_edit({pageId,expectedWorkspaceRevision,operations})` atomically applies preset/show/hide/activate/dock/float/resize/move-float/save/load/delete/restore. Rect x/y/w/h are workspace fractions; replacing a named layout requires overwrite:true, with at most 12 saved layouts. restore accepts complete settings from a prior read for test cleanup. Layout changes do not alter the canvas or history; stale layout revisions are rejected.
 
+For the VFX workspace, first confirm that `presets` includes `studio`, then submit `operations:[{"action":"preset","preset":"studio"}]`. If an older page omits it, check the web version. Use the web UI for 2D A/B comparison, recent draft recovery, filtering by use and parameter search. A is a page-local reference. Saving and exporting use the current work B.
+
 ## Component trials and actual preview images
 
 `forge_component({pageId})` reads the trial session and revision. `forge_component_edit({pageId,expectedSessionRevision,action,...})` supports open (unified-library entryId), edit (native recipe), reset, undo/redo, return, and insert (return and insert an independent canvas instance). save creates a new resource in the local library folder; update publishes the next version of a personal original; undo-update publishes another version with the previous contents, retaining published disk versions. save/update/undo-update require a bound local library folder with write permission. Use save for edits to builtins or remote resources. Ordinary undo/redo affects only the trial draft and cannot roll back the library. Existing canvas instances stay independent.
 
 Default `forge_capture` is blocked while a trial is open. Use `forge_capture({pageId,context:'component'})` to inspect/render/export/save a trial snapshot. It cannot authorize main-canvas edits; trial mutations use session revision. Capture again after returning to the canvas.
 
-`forge_preview_capture({pageId})` returns actual PNGs of the current native view: 2D canvas, 3D camera/material, or up to four effect background/alpha/additive comparison tiles. Includes settings, source project revision, host paths and SHA hashes. Choose preview mode with editor_control first. Capturing neither switches mode nor edits the project. Use it to visually validate preview preferences; use export for artwork delivery.
+`forge_preview_capture({pageId,size?})` returns actual PNGs of the current native view: 2D canvas, 3D camera/material, or up to four effect background/alpha/additive comparison tiles. Includes settings, source project revision, host paths and SHA hashes. Choose preview mode with `forge_editor_control` first. Capturing neither switches mode nor edits the project. Use it to visually validate preview preferences; use `forge_export_start` for artwork delivery.
+
+Use `changes:{"preview":{"mode":"effect"},"effect":{"background":"compare","blend":"compare"}}` to compare dark/light backgrounds and alpha/additive blends. Effect and material captures accept `size` from 128 to 1024 pixels, default 512. MCP effect backgrounds are limited to `dark/light/compare/custom`. Use the web preview controls for local scene images, fixed pixel sizes, repeated layers, particles, curved trails, dissolve, simulated HDR and bloom. Do not add those fields to `changes.effect`. Local scene images stay in page memory and are replaced by a dark background in MCP captures. Preview settings stay out of exports.
 
 ## Remote subscriptions and local downloads
 
@@ -215,17 +225,19 @@ forge_inspector returns the current tab, visible modules/scopes, collapse/order,
 
 forge_library_export supports format zip (default), authoring (native formula/pipeline-generator authoring JSON) or catalog (native AI metadata). export_batch supports zip/catalog. Images, compositions and built-in procedural generators require ZIP rather than a fabricated single formula. Directory management retains the static library base-ABI restriction; import generator ZIPs directly into the editor.
 
-forge_library_aliases takes a local key/latest expectedLibraryRevision, aliases and parameters:[{variable,aliases,options:[{variable,aliases}]}]. Languages must come from forge_schema.aliasLanguages; null deletes that language, omitted/disabled languages remain. Saves a new original version while retaining formulas, stable variables and existing canvas/list copies.
+forge_library_aliases takes a local key/latest expectedLibraryRevision, aliases and parameters:[{variable,aliases,options:[{variable,aliases}]}]. Languages must come from forge_schema.aliasLanguages; null deletes that language, omitted/disabled languages remain. Saves a new original version while retaining formulas, stable variables and existing canvas instances.
 
-forge_help(kind:help,language,id?) returns the same six native help chapters and detailed-manual link. kind:author/effects returns the webpage's current Skill ZIP path/SHA without installation or client configuration. forge_guide continues to provide portable workflow references.
+forge_help(kind:help,language,id?) returns the current in-app help and detailed-manual link. kind:author/effects returns the webpage's current Skill ZIP path/SHA without installation or client configuration. forge_guide continues to provide portable workflow references.
 
-forge_list_view returns personal-list favorites, recents, category/mode/query/view/group preferences, visible IDs and independent revision. forge_list_view_edit takes expectedViewRevision and changes: mode, categories, query, view, favorites:[{id,favorite}], groups:[{category,open}], clearRecent:true, or restore alone with previous settings. Preferences are independent of project/list content and available during trials. Native browsing/insertion records recents.
+forge_list_view returns unified library favorites, recents, category/mode/query/view/group preferences, visible IDs and independent revision. forge_list_view_edit takes expectedViewRevision and changes including mode (all/favorites/recent/animated), categories, query, view, favorites:[{id,favorite}], groups:[{category,open}], clearRecent:true, or restore alone with previous settings. Preferences are independent of project/list content and available during trials. Native browsing/insertion records recents.
 
 ## Timeline workspace
 
+For beat markers and group links, use `forge_inspect` with actual node IDs. Read `node.base.markers` and regular groups' `node.base.groupControls`. Markers locate normalized progress from 0 to 1 within their scope. Links point to actual child properties. Templates and timeline preferences create neither. To change them, use Beat marker and Link child properties in the web editor or edit the native document via [offline projects](offline-projects.en.md). Capture again to check target IDs and tracks.
+
 forge_timeline returns native settings, tracks, progress and an independent revision. forge_timeline_edit takes expectedTimelineRevision and scope (node or @root), view (keys/curves), filter (all/selected/animated), snap (grid/keys/frames/off), zoom (1..20), start, selection:[{id,path,time}], curvePath:{id,path}, folded, extraOpen, or restore alone with complete settings. Enter local node time before selecting nonlinear mapped keys. Curves select their node. Preferences do not change project/history; use forge_edit edit-keys for key data. Pause playback before changes to avoid state conflicts. List presentation.groups reports actual displayed expansion. Node/component copies inherit native shortcut preferences.
 
-## Resource drafts and batch addition
+## Resource drafts and batch queries
 
 forge_library_create/update/process_image accept previewOnly:true without a folder binding to validate, package and render a draft without persistent writes. Actual saving first checks the target page folder binding and write permission. They return a PNG path and SHA. previewTime is elapsed formula seconds (0..3600, default 0); repeat previews at different times. metadata overrides name/category/description, including images. Discard a draft by not saving it; its input file stays with the agent.
 

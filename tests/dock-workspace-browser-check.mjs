@@ -1,4 +1,5 @@
 import {withPagesAssets} from './helpers/pages-assets.mjs';
+import {savedDraft} from './helpers/current-draft.mjs';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {readFile,mkdir} from 'node:fs/promises';
@@ -41,7 +42,7 @@ try{
  await drag('library',await point(stack('inspector')));assert.equal(await stack('inspector').getByRole('tab').count(),2);assert.equal(await page.locator('#shape-search').isVisible(),true);
  await page.getByRole('tab',{name:'参数面板',exact:true}).click();assert.equal(await page.locator('#inspector').isVisible(),true);
  await drag('library',await point(stack('canvas'),.5,.9));assert.equal(await stack('inspector').getByRole('tab').count(),1);assert.equal(await page.locator('.dock-split-y').count(),1);
- await page.getByRole('button',{name:'悬浮图形列表',exact:true}).click();assert.equal(await page.locator('.dock-floating').count(),1);
+ await page.getByRole('button',{name:'悬浮图形库',exact:true}).click();assert.equal(await page.locator('.dock-floating').count(),1);
  const win=page.locator('.dock-floating'),before=await win.boundingBox(),grip=await win.getByRole('button',{name:'移动悬浮窗口'}).boundingBox();
  await frame();
  const tabs=await win.locator('.dock-tabs').boundingBox(),body=await win.locator('.dock-panel-body:not([hidden])').boundingBox(),corner=await win.locator('.dock-window-resize').boundingBox();
@@ -59,10 +60,10 @@ try{
  await page.locator('#preview-mode').selectOption('material');await page.waitForFunction(()=>document.querySelector('#render-status').textContent.includes('材质采样'));
  await page.getByRole('button',{name:'悬浮画布预览',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#material-preview canvas')?.width>0);assert.ok(await page.locator('#material-preview canvas').isVisible());
  await page.locator('#preview-mode').selectOption('canvas');await assertCanvas();
- await openMenu();await menu.getByRole('textbox',{name:'布局名称',exact:true}).fill('我的工作台');await menu.getByRole('button',{name:'保存当前布局',exact:true}).click();const expected=(await stored()).current;const draft=await page.evaluate(()=>localStorage.getItem('momo-texture-tree:draft:v1'));
- await page.evaluate(()=>history.replaceState(null,'',location.pathname));await page.reload();await page.getByRole('tab',{name:'画布预览',exact:true}).waitFor();assert.deepEqual((await stored()).current,expected);await page.getByRole('tab',{name:'节点树',exact:true}).click();await page.getByRole('button',{name:'选择 测试星形',exact:true}).click();await assertCanvas();
+ await openMenu();await menu.getByRole('textbox',{name:'布局名称',exact:true}).fill('我的工作台');await menu.getByRole('button',{name:'保存当前布局',exact:true}).click();const expected=(await stored()).current;const draft=await savedDraft(page,p=>p.root.children[0].transform.width===.65);
+ await page.evaluate(()=>history.replaceState(history.state,'',location.pathname));await page.reload();await page.getByRole('tab',{name:'画布预览',exact:true}).waitFor();assert.deepEqual((await stored()).current,expected);await page.getByRole('tab',{name:'节点树',exact:true}).click();await page.getByRole('button',{name:'选择 测试星形',exact:true}).click();await assertCanvas();
  await openMenu();await menu.getByRole('button',{name:'专注画布',exact:true}).click();assert.equal(await page.getByRole('tab').count(),1);await openMenu();await menu.getByRole('button',{name:'应用布局',exact:true}).click();assert.deepEqual((await stored()).current,expected);await page.keyboard.press('Escape');
- assert.equal(await page.evaluate(()=>localStorage.getItem('momo-texture-tree:draft:v1')),draft,'layout operations leave project state alone');
+ assert.deepEqual(await savedDraft(page),draft,'layout operations leave project state alone');
  // Actual PNG export still works after docking and restoration.
  await page.locator('#export-now').click();const downloading=page.waitForEvent('download');await page.locator('#confirm-export').click();const download=await downloading;assert.equal(await download.failure(),null);assert.deepEqual([...((await readFile(await download.path())).subarray(0,8))],[137,80,78,71,13,10,26,10]);await page.locator('#close-global').click();
  await openMenu();await menu.getByRole('button',{name:'动画布局',exact:true}).click();await page.screenshot({path:'test-results/docking/animation.png'});

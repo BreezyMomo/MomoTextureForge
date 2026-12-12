@@ -23,7 +23,7 @@ const appreciationCode=await readFile(join(toolRoot,'docs/images/wechat-apprecia
 await writeFile(join(webRoot,'appreciation-code.js'),'// Generated from docs/images/wechat-appreciation.png by build-standalone.mjs.\nexport default '+JSON.stringify('data:image/png;base64,'+appreciationCode.toString('base64'))+';\n');
 const registry=await loadDefinitionURL(new URL("./web/definitions/builtin.json",import.meta.url));
 const read=name=>readFile(join(webRoot,name),"utf8");
-const [indexHTML,examplesHTML,validationHTML,css]=await Promise.all([read("index.html"),read("examples.html"),read("validate.html"),Promise.all(["theme-tokens.css","style.css","tree.css","graphics-workspace.css","dock-workspace.css","inspector-color.css","editor-surfaces.css","creative-skins.css","tab-styles.css","palette-roles.css","workspace-workflow.css"].map(readEditorStyle)).then(parts=>parts.join("\n"))]);
+const [indexHTML,examplesHTML,validationHTML,css]=await Promise.all([read("index.html"),read("examples.html"),read("validate.html"),Promise.all(["theme-tokens.css","style.css","tree.css","graphics-workspace.css","dock-workspace.css","inspector-color.css","effect-lab.css","editor-surfaces.css","creative-skins.css","tab-styles.css","palette-roles.css","workspace-workflow.css","export-review.css","library-review.css","studio-layout.css"].map(readEditorStyle)).then(parts=>parts.join("\n"))]);
 const body=html=>{
   const content=html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
   if(!content)throw new Error("Page body missing");

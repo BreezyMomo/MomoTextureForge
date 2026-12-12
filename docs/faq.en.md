@@ -8,11 +8,15 @@
 
 ## Why is the canvas empty after adding to the sidebar library?
 
-The list stores reusable copies. Click **+ Add** to create a canvas instance. See [Graphics library](02-graphics-library.en.md) for the three resource/instance scopes.
+The sidebar and manager show the same library. Click **+ Add** on a graphic card to create an independent instance on this canvas. A search result marked as an example opens a separate canvas. See [Graphics library](02-graphics-library.en.md).
+
+## Where is my previous canvas after I open an example?
+
+Go to **File → Recent drafts** and check the thumbnails and timestamps. Reloading a tab prioritizes its own draft. A fresh editor prefers the latest regular canvas. Drafts belong to this browser and site. Use **File → Save project** before clearing site data. [Learn about drafts and projects](01-quick-start.en.md)
 
 ## Where are the inspector parameters?
 
-Select a shape or group in the node tree. No parameters are shown without a selection. Some settings appear only for a particular layout or mode; another graphic's parameter table may not apply.
+Select a graphic or group. Open **Filter fields** on the current tab, clear the search and select **All**. Some settings depend on the active arrangement or mode. Locking a value excludes it from randomization and still allows manual edits. See [Inspector filters](11-workspace-layout.en.md#find-and-favorite-parameters).
 
 ## Why can I not change a parameter?
 
@@ -46,11 +50,19 @@ Preview and export channels are independent. Choose **Output content → Normal*
 
 ## Why does a looping animation jump at the seam?
 
-Playback looping and omitting the export endpoint do not repair the motion. Check keyframe endpoints, formula seconds, UV scrolling and per-instance phase together.
+In animation export, choose **Check loop and tiling → Run check**. Compare the actual last frame, the exact endpoint and the first frame. Watch the seam at quarter speed. Check keyframe endpoints, formula time, UV scrolling and per-instance phase. A deliberate impact flash can trigger a warning, so inspect the motion before editing. [Check animation loops and tile seams](08-export.en.md#check-animation-loops-and-tile-seams)
+
+## Why can 1.6 seconds at 30 FPS produce 49 frames?
+
+There are 48 sample intervals. Including both endpoints gives frames 0 through 48. The [Crystal shards example](13-effect-presets.en.md#complete-ability-effects) fills a 7 × 7 grid this way. For a seamless loop, **Omit export endpoint frame** usually gives the desired 48 frames, numbered 0 through 47. Download atlas metadata JSON separately and keep the project ZIP for editing.
+
+## Why are reference A and my local scene missing from the export?
+
+The 2D comparison shows A for reference. Export uses the current design B. Particles, trails, local backgrounds and simulated bloom in [Effect tests](07-normal-and-material.en.md#6-effect-tests) only affect the preview. For elements you need in the final image, add assets to the canvas, set node effects and check the export background and channel.
 
 ## Why does opening a project leave my sidebar library unchanged?
 
-A project restores the canvas and its dependencies, not the entire reusable list. To move reusable items, save them to the library and export resources.
+A project restores the canvas and its dependencies. The personal library continues to read from the currently linked folder. To move reusable items, save them to the library and export resources.
 
 ## Why is my data missing on another port or in offline HTML?
 

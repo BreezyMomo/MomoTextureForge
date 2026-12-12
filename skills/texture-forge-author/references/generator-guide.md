@@ -8,7 +8,7 @@
 
 先按[Shader职责规范](shader-architecture.md)判断需求：本格式创建图形生成资源，允许处理自身的前置步骤；可应用到任意兼容输入的通用后处理应独立实现，不复制到每个图形，也不通过虚构外部输入字段来伪装支持。
 
-交付 UTF-8 `.generator.json`，schema 为 `momo.generator-authoring/v1`。用户可在“图库 → 创建资源 → 生成器”粘贴或选择文件，验证预览并导入图形库；“导入文件”页签也识别此 JSON，支持与公式 JSON 一起多选。已保存生成器可重新编辑代码、导出生成器 JSON，或通过“导出资源”打包完整依赖。
+交付 UTF-8 `.generator.json`，schema 为 `momo.generator-authoring/v1`。用户可在“图形库 → 资源管理 → 创建资源 → 生成器”粘贴或选择文件，验证预览并导入图形库；“导入文件”页签也识别此 JSON，支持与公式 JSON 一起多选。已保存生成器可重新编辑代码、导出生成器 JSON，或通过“导出资源”打包完整依赖。
 
 参考 [完整三步骤示例](example.generator.json)。不要生成资源 ID、参数槽、内容哈希或 ZIP 清单。
 

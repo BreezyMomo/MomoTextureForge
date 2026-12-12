@@ -1,0 +1,170 @@
+/* Canvas chrome stays compact independently of the saved dock split. */
+#dock-content-canvas{container:canvas-pane / inline-size}
+#dock-content-nodes{container:layer-pane / inline-size}
+.tree-editor .dock-workspace .tree-preview{gap:4px;padding:8px 10px}
+.tree-editor .dock-workspace .preview-heading{margin:0;gap:5px}
+.tree-editor .dock-workspace .preview-actions{align-items:center;gap:4px}
+.dock-workspace .preview-heading #render-status{min-width:0;flex:1 1 100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.tree-editor .dock-workspace #breadcrumbs{margin:0}
+.tree-editor .dock-workspace .tree-timeline{margin:0;padding:0;align-items:center}
+.tree-editor .tree-timeline>.dock-open-timeline{align-self:center;margin:0;white-space:nowrap;min-height:30px}
+.tree-timeline>.dock-open-timeline[aria-expanded=true],.studio-find-button[aria-expanded=true]{background:var(--ui-selected);color:var(--ui-accent-text)}
+.tree-editor .dock-workspace .tree-toolbar{padding:2px 0;gap:5px}
+.tree-editor .dock-workspace .tree-preview>.tree-hint{display:none}
+.tree-editor .with-timeline #canvas-stage:not(.material-mode,.effect-mode){padding:9px}
+.studio-compare{display:flex;align-items:stretch;isolation:isolate}
+.tree-editor .studio-compare>button{border-radius:0;margin-left:-1px;min-width:25px;min-height:27px;box-shadow:none;font-variant-numeric:tabular-nums}
+.tree-editor .studio-compare>button:first-child{border-radius:var(--ui-control-radius) 0 0 var(--ui-control-radius)}
+.tree-editor .studio-compare>button:last-child{border-radius:0 var(--ui-control-radius) var(--ui-control-radius) 0}
+.tree-editor .studio-compare>button:is(:hover,:focus-visible,[aria-pressed=true]){z-index:1;opacity:1}
+.tree-editor .studio-compare>button[aria-pressed=true]{color:var(--ui-accent-text);background:var(--ui-selected);border-color:var(--ui-line-strong)}
+.studio-reference #canvas-stage{outline:1px solid var(--ui-accent-text)}
+.studio-reference #tree-preview-surface{pointer-events:none}
+.studio-reference #preview-title{color:var(--ui-accent-text)}
+.studio-reference #canvas-stage::after{content:"A";position:absolute;top:8px;left:8px;border:1px solid var(--ui-line-strong);background:var(--ui-panel);color:var(--ui-accent-text);padding:3px 7px;border-radius:var(--ui-control-radius);pointer-events:none}
+.studio-focus-button{display:grid;place-items:center;width:29px;height:29px}
+.studio-focus .dock-stack,.studio-focus .dock-splitter,.studio-focus .dock-floating{visibility:hidden}
+.studio-focus #dock-content-canvas{position:fixed;inset:0;z-index:15;background:var(--ui-panel);visibility:visible}
+@container canvas-pane (max-width:845px){
+ .preview-mode-label>span,.dock-workspace .preview-heading #render-status{display:none}
+ .tree-editor .preview-heading .preview-mode-label select{padding:4px;max-width:128px;min-height:28px}
+ .tree-editor .preview-heading strong{font-size:13px}
+}
+@container canvas-pane (max-width:620px){
+ #preview-title{display:none}
+ .dock-workspace .preview-actions{margin-left:0}
+ .tree-editor .dock-workspace .tree-preview{padding:6px}
+}
+@container canvas-pane (max-width:400px){
+ .tree-editor .dock-workspace .tree-timeline{flex-wrap:wrap;gap:3px}
+ .tree-editor .preview-heading .preview-mode-label select{max-width:110px}
+}
+@container layer-pane (max-width:300px){
+ .tree-editor .tree-node{gap:0}
+ .tree-editor .tree-node .tree-node-name{gap:4px;padding-inline:2px}
+ .tree-editor .tree-node :is(.tree-disclosure,.tree-visibility,.tree-node-delete){width:22px;min-width:20px;padding-inline:2px}
+ .tree-editor .tree-node .node-drag-handle{width:16px;min-width:15px;padding-inline:1px}
+}
+@container layer-pane (max-width:225px){
+ .tree-editor .tree-node .tree-node-name>.editor-icon{display:none}
+ .tree-editor .tree-node .tree-node-delete{position:absolute;right:0;top:0;bottom:0;background:var(--ui-panel);opacity:0}
+ .tree-editor .tree-node:is(:hover,:focus-within) .tree-node-delete{opacity:1}
+ .tree-editor .tree-node:not(:hover,:focus-within) .tree-node-name{padding-right:0}
+ .tree-editor .tree-node .tree-node-label{white-space:normal;overflow-wrap:anywhere;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+@media (hover:none){.tree-editor .tree-node .tree-node-delete{position:static;opacity:1}}
+
+/* Atlas information is available beside the inspector when the timeline is open. */
+.studio-atlas{display:none;margin:0 0 10px;padding:9px;background:var(--ui-inset);border:1px solid var(--ui-line);border-radius:var(--ui-module-radius);font-size:12px;color:var(--ui-muted);font-variant-numeric:tabular-nums}
+.with-timeline .studio-atlas{display:block}
+.studio-atlas summary{cursor:pointer;color:var(--ui-text);line-height:20px}
+.studio-atlas summary span{float:right;color:var(--ui-accent-text);font-weight:600}
+.studio-atlas :is(.studio-stats,.studio-budget,.studio-pair,.studio-grid-actions){margin-top:6px}
+.studio-atlas.over-budget :is(summary span,.studio-budget){color:var(--ui-danger)}
+.studio-atlas meter{width:100%;height:7px;display:block;margin:5px 0}
+.studio-atlas meter::-webkit-meter-bar{background:var(--ui-line);border:none}
+.studio-atlas meter::-webkit-meter-optimum-value{background:var(--ui-accent-text)}
+.studio-atlas.over-budget meter::-webkit-meter-optimum-value{background:var(--ui-danger)}
+.studio-grid-box{position:relative;margin:8px auto 0}
+.studio-grid-box:has([hidden]){display:none}
+.studio-cell{position:absolute;top:0;left:0;box-shadow:inset 0 0 0 2px var(--ui-accent-text);pointer-events:none}
+.studio-atlas-grid{display:block;width:100%;cursor:crosshair;background:#11131a;border-radius:var(--ui-control-radius)}
+.studio-grid-actions,.studio-pair,.studio-finder{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.studio-pair label,.studio-link-range label{flex:1;min-width:64px;display:grid;gap:3px;color:var(--ui-muted);font-size:12px}
+.studio-pair input,.studio-link-range input{width:100%;min-width:0}
+.tree-editor .studio-atlas button{font-size:12px;padding:5px 7px;min-height:28px}
+.studio-grid-actions button{flex:1}
+.studio-atlas>button{width:100%;margin-top:6px}
+.studio-atlas small:not(:empty){display:block;padding-top:6px;color:var(--ui-muted);font-size:12px}
+.studio-atlas-grid[hidden],.studio-finder[hidden],.studio-link-range[hidden],.studio-filter-out{display:none!important}
+
+/* Local parameter view controls and reusable group bindings. */
+.studio-finder{margin:7px 0}
+.studio-search{flex:2;min-width:80px}
+.studio-filter{flex:1;min-width:82px}
+.studio-finder small{flex-basis:100%}
+.studio-field-actions{display:none}
+.studio-field-tools .studio-field-actions{display:inline-flex;vertical-align:middle;gap:2px;margin-inline-start:4px}
+.tree-editor .studio-field-actions .studio-field-button{display:inline-grid;place-items:center;min-width:22px;width:22px;height:22px;padding:2px;background:transparent;color:var(--ui-muted);border-color:transparent;box-shadow:none}
+.tree-editor .studio-field-actions .studio-field-button:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--ui-selected);color:var(--ui-accent-text);border-color:var(--ui-line)}
+.studio-controls{display:grid;gap:9px}
+.studio-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.studio-control input{max-width:100%;min-width:0}
+.studio-control output,.studio-control small{font-size:11px;color:var(--ui-muted)}
+.studio-control-title,.studio-control>.studio-pair,.studio-point{grid-column:1/-1}
+.studio-control-title{display:flex;align-items:center;gap:5px}
+.studio-control-title strong{flex:1;overflow-wrap:anywhere}
+.tree-editor .studio-control-title button{display:grid;place-items:center;padding:4px}
+.studio-point{position:relative;touch-action:none;cursor:crosshair;width:min(100%,164px);justify-self:center;aspect-ratio:1;overflow:hidden;border:1px solid var(--ui-line-strong);background:linear-gradient(90deg,transparent 49.5%,var(--ui-line-strong) 49.5% 50.5%,transparent 50.5%),linear-gradient(transparent 49.5%,var(--ui-line-strong) 49.5% 50.5%,transparent 50.5%),repeating-linear-gradient(90deg,var(--ui-line) 0 1px,transparent 1px 10%),repeating-linear-gradient(var(--ui-line) 0 1px,transparent 1px 10%),var(--ui-inset)}
+.studio-point span{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,50%);background:var(--ui-accent-text);border:2px solid var(--ui-inset);outline:1px solid var(--ui-accent-text);pointer-events:none}
+.tree-editor .studio-link-editor{color:var(--ui-text);background:var(--ui-panel);width:min(570px,96vw);max-height:86vh;padding:14px 18px;border-radius:var(--ui-window-radius);border:1px solid var(--ui-line-strong)}
+.studio-link-editor::backdrop{background:#0008}
+.studio-link-editor[open]{display:flex;flex-direction:column;gap:12px}
+.studio-link-editor :is(header,footer),.studio-link-content>label,.studio-target,.studio-link-range{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.studio-link-content{min-height:0;overflow:auto;padding-right:6px}
+.studio-link-content>label{margin-top:8px}
+.studio-link-content>label :is(input,select){min-width:0;width:60%}
+.studio-link-editor footer p{margin:0 auto 0 0;color:var(--ui-danger)}
+.studio-link-row{padding:8px 0;border-top:1px solid var(--ui-line)}
+.studio-target{cursor:pointer;justify-content:flex-start;overflow-wrap:anywhere}
+.studio-link-range{align-items:flex-end;flex-wrap:wrap;padding:6px 0 0 24px}
+.studio-link-range select{min-width:100px;flex:2}
+
+/* Wide timeline, with expanded tools taking their own row. */
+.tree-editor #node-animation-editor.animation-workspace{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:3px 9px;padding:5px 8px;min-height:100%;border:0}
+#node-animation-editor>.animation-tools{padding:1px 0;gap:4px;min-width:0;max-width:100%}
+#node-animation-editor .animation-tools :is(button,select,input){min-height:26px;padding:3px 6px;font-size:12px}
+#node-animation-editor .animation-tools input[type=number]{width:66px}
+#node-animation-editor .animation-tools button{white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+#node-animation-editor .animation-tools select{max-width:min(210px,100%)}
+#node-animation-editor>.animation-tracks{flex:1 0 100%;width:100%;min-width:0;max-height:clamp(165px,40vh,510px);padding-inline:1px 6px}
+#node-animation-editor .animation-track{grid-template-columns:clamp(205px,22%,340px) minmax(120px,1fr)}
+#node-animation-editor .animation-ruler .animation-lane{min-height:26px}
+#node-animation-editor .animation-ruler.with-markers .animation-lane{min-height:43px}
+#node-animation-editor .animation-tick{top:3px;font-variant-numeric:tabular-nums}
+#node-animation-editor .studio-beat{position:absolute;bottom:2px;padding:1px 4px;min-height:19px;background:var(--ui-selected);color:var(--ui-accent-text);border:none;border-left:2px solid currentColor;font-size:11px;z-index:2}
+#node-animation-editor details[open]{flex:1 0 100%;max-width:100%}
+#node-animation-editor details>summary{font-size:12px;cursor:pointer;color:var(--ui-muted);padding:4px}
+#node-animation-editor details>summary:hover{color:var(--ui-text)}
+#node-animation-editor .studio-retime label{display:flex;align-items:center;gap:5px}
+#node-animation-editor .studio-timing-help{order:1}
+#node-animation-editor .animation-key-properties{flex:1 0 100%;padding:5px}
+#node-animation-editor .animation-curve{flex:1 0 100%}
+.tree-editor .studio-pin{position:absolute;z-index:3;width:21px;height:21px;min-width:0;min-height:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;background:transparent!important;border:2px solid var(--ui-accent-text);box-shadow:0 0 0 1px #1119;touch-action:none;cursor:crosshair}
+.tree-editor .studio-pin:hover{border-color:white;box-shadow:0 0 0 2px var(--ui-accent-text)}
+.studio-readonly{grid-column:1/-1}
+.studio-reference #canvas-controls,.studio-reference .studio-pin{display:none}
+.with-timeline .tree-inspector #selected-heading{padding-bottom:4px;overflow-wrap:anywhere;font-size:13px}
+.with-timeline .tree-inspector #selected-path{margin:0;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.with-timeline .tree-inspector #inspector-layout-menu{margin:0 0 3px}
+.with-timeline .tree-inspector #inspector-tabs{margin:2px 0 6px}
+.with-timeline .tree-inspector #inspector-tabs button{min-height:26px;padding:4px}
+@container parameter-panel (max-width:360px){
+ .tree-inspector #inspector-tabs.momo-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ .tree-inspector #inspector-tabs.momo-tabs>button{min-width:0;padding-inline:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-size:12px}
+ :lang(en) .tree-inspector #inspector-tabs.momo-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container parameter-panel (max-width:220px){
+ .tree-inspector #inspector-tabs.momo-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.with-timeline .tree-inspector .inspector-animation-mode{padding:1px 0 4px}
+.with-timeline .tree-inspector .studio-point{width:min(100%,136px)}
+.with-timeline .studio-atlas:not([open]){padding:4px 8px;margin-bottom:6px}
+#node-animation-editor .animation-track:not(.animation-ruler),#node-animation-editor .animation-track:not(.animation-ruler) .animation-lane{min-height:27px}
+#node-animation-editor .animation-track-name{padding-block:2px}
+#node-animation-editor .animation-interval{top:3px;height:21px}
+#node-animation-editor .animation-key{top:5px}
+#node-animation-editor .animation-key-actions{border:0;margin:0}
+#node-animation-editor .animation-tools>strong{font-size:11px}
+#node-animation-editor .animation-navigation>button{max-width:125px}
+#node-animation-editor .animation-tools>input[type=number]:not([data-animation-cursor]){width:47px}
+#node-animation-editor>.animation-tools{gap:3px}
+#node-animation-editor>.animation-tools :is(button,select){font-size:11px}
+#node-animation-editor>.animation-tools button{padding-inline:4px}
+#node-animation-editor .animation-track-name>button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#node-animation-editor .animation-track-name>button:not(:nth-child(2)){flex-shrink:0}
+@media(max-height:820px){
+ .tree-editor .with-timeline .dock-stack-header{height:32px}
+ .tree-editor .with-timeline .dock-tab{min-height:26px;padding-block:3px}
+ .tree-editor .with-timeline #node-animation-editor .animation-tools :is(button,select,input){min-height:24px}
+}

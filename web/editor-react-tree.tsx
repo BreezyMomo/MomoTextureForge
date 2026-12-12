@@ -123,7 +123,7 @@ function NodeRow({
         aria-selected={row.selected}
         aria-level={row.depth + 1}
         aria-expanded={row.branch ? row.expanded : undefined}
-        style={{ paddingLeft: row.depth * 14 }}
+        style={{ paddingLeft: "min(" + row.depth * 14 + "px, 22%)" }}
         onKeyDown={(e) => {
           if (e.key === "F2" && !(e.target as HTMLElement).matches("input")) {
             e.preventDefault();
@@ -190,7 +190,7 @@ function NodeRow({
           <button
             ref={label}
             className="tree-node-name"
-            title={uiText("nodeTree.renameHint")}
+            title={row.name + " · " + uiText("nodeTree.renameHint")}
             aria-label={uiText("editor.select") + row.name}
             onClick={(e) => {
               if (e.detail !== 2) actions.select(row.id, e.nativeEvent);

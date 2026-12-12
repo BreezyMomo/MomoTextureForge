@@ -6,18 +6,25 @@
 
 [Manual index](README.en.md) · [Animation and timeline](06-animation.en.md) · [Export](08-export.en.md)
 
-Open **Examples**, filter by category and choose **Edit on canvas**. Each card opens an independent project made of ordinary graphics, groups, masks and keyframes. One-shot abilities default to 512×512 and loop examples to 256×256, all at 30 FPS with transparency and eight atlas columns. Complete sequences and atlases fit the export budgets. Recheck total pixels after increasing resolution; the preview checkerboard is not exported.
+Open **Examples**, filter by category and choose **Edit on canvas**. Each card opens an independent project made of ordinary graphics, groups, masks and keyframes. The one-shot abilities below default to 512 × 512 and loop exercises to 256 × 256, all at 30 FPS with transparency. Crystal shards uses seven atlas columns and the other abilities use eight. Recheck total pixels after increasing resolution.
 
 ## Complete ability effects
 
-The **VFX** category contains four one-shots that appear from transparency and fade completely:
+The **VFX** category contains five one-shots that start transparent and fade completely.
 
 - **Lightning strike**: 1.2 seconds; main bolt and branches, contact glow, flash and residual sparks. An opacity track controls flickering; sparks have their own graphic-time track.
 - **Frost nova**: 1.6 seconds; spreading cold mist, two icy rings, radial crystals, debris and core. Select a crystal/debris group under Transform/layout to change count, instance size and radius. Replace its child graphic to change every fragment.
+- **Frost nova · Crystal shards** uses 13 layers to control twin rings, a snowflake, the core, shards and glints. Expand **Timing** on the canvas timeline and click Charge, Burst, Impact and Decay to see how the light and fragments overlap. Select the flying crystal group to adjust the shard count and radial spread. The 1.6-second effect includes its endpoint and fills a 7 × 7 atlas with 49 frames. Save a project ZIP to keep the full composition.
 - **Fire explosion**: 1.8 seconds; trailing smoke, shock ring, volumetric fire, embers and white-hot core. Smoke and fire have separate size, opacity and graphic-time tracks, and all layers fade out.
-- **Holographic shield impact**: 1.4 seconds; honeycomb and scan lines share a circular mask, with separate rim, off-center highlight and ripple. Move the highlight and ripple together to relocate the impact. Check the surface mask when changing the shield silhouette.
+- **Holographic shield impact** lasts 1.4 seconds. Honeycomb and scan lines share a circular mask with a separate rim, highlight and ripple. Select the outer effect group and drag the point under **Shape → Group controls** to move the highlight and ripple together. Check the surface mask when changing the shield silhouette.
 
-Examples open paused at 30% so the effect is visible. This preview position does not modify project data or tracks. Play to inspect timing or restart from the transparent first frame, then select a child and open **Animation**. Use recording to change existing keyframes or base-value mode to edit the underlying state. Absolute tracks can overwrite changes made only to base values.
+![Shield impact point on the canvas and in the group inspector](images/en/shield-impact-point.png)
+
+> Callouts: 1 Select the outer shield group; 2 Drag the gold ring to move the highlight and ripple together; 3 Adjust the same point in the XY pad; 4 Enter precise local coordinates.
+
+In the 2D composite preview, drag the gold ring toward the upper left of the shield. The XY pad and coordinates in the inspector update together. Enter X = 0.64 and Y = 0.60 to restore the original position.
+
+Crystal shards opens at the [Impact marker (25%)](11-workspace-layout.en.md). The other four examples open at 30%. This preview position does not modify project data or tracks. Play to inspect timing or restart from the transparent first frame, then select a child and open **Animation**. Use recording to change existing keyframes or base-value mode to edit the underlying state. Absolute tracks can overwrite changes made only to base values.
 
 One-shot sequences include transparent start/end frames and disable loop export. Saving a project retains the structure. Save the outer effect group to the sidebar library to insert it as a component elsewhere; its animation uses the containing node's local progress. Change the outer time range, cycles or phase to schedule the effect without canvas-level processing.
 

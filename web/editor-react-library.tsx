@@ -58,7 +58,7 @@ export function createReactGraphicListView(options: Options) {
       view: string;
       emptyMessage: string;
     }) {
-      options.container.className = "tree-library-" + view;
+      options.container.className = view === "compact" ? "tree-library-grid tree-library-compact" : "tree-library-" + view;
       libraryView.update({ entries, sections, emptyMessage, options });
     },
   };
@@ -267,19 +267,24 @@ function GraphicCard({
       <button
         className="component-add"
         aria-label={uiText("library.addPrefix") + name}
+        title={uiText("library.addPrefix") + name}
         onClick={() => options.onInsert(entry)}
       >
-        {uiText("library.addInstance")}
+        <EditorIcon name="add" />
+        <span>{uiText("library.addInstance")}</span>
       </button>
       <details ref={more} className="component-more" open={open}>
         <summary
           ref={summary}
+          aria-label={uiText("editor.more")}
+          title={uiText("editor.more")}
           onClick={(event) => {
             event.preventDefault();
             setActive(open ? null : entry.id);
           }}
         >
-          {uiText("editor.more")}
+          <EditorIcon name="more" />
+          <span>{uiText("editor.more")}</span>
         </summary>
         <div
           ref={panel}
@@ -449,6 +454,7 @@ export function GraphicList() {
   const visible = sections.filter((section) => section.members.length);
   return (
     <>
+      <section id="library-examples" hidden />
       {options &&
         entries.map((entry) =>
           createPortal(

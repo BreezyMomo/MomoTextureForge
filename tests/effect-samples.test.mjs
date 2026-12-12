@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {effectSamples} from '../web/effect-samples.js';
+import {exampleProject} from '../web/project-examples.js';
 import {project,sanitizeTree,walk,fieldSpec,evaluateNode,animationType} from '../web/tree-model.js';
 import {BY_ID} from '../web/catalog.js';
 
 test('effect presets retain editable resources, tracks and export settings after serialization',()=>{
- const samples=effectSamples();assert.equal(samples.length,12);assert.equal(new Set(samples.map(s=>s.nameKey)).size,12);
+ const samples=effectSamples();assert.equal(samples.length,13);assert.equal(new Set(samples.map(s=>s.nameKey)).size,samples.length);
  for(const sample of samples){
   const p=project();p.name=sample.name;p.root.children=[sample.root];Object.assign(p.output,sample.output);
   assert.deepEqual(sanitizeTree(JSON.parse(JSON.stringify(p))),p,sample.name);
@@ -23,6 +24,16 @@ test('effect presets retain editable resources, tracks and export settings after
  }
 });
 
+test('crystal shards is a separate editable one-shot with four canvas markers and a filled 7 × 7 atlas',()=>{
+ const p=sanitizeTree(exampleProject('examples.frostCrystals.name'));
+ assert.deepEqual(p.root.markers.map(m=>[m.beat,m.at*48]),[['charge',0],['burst',4],['impact',12],['decay',32]]);
+ const layers=p.root.children[0].children;
+ assert.equal(layers.length,13);
+ assert.deepEqual(layers.filter(n=>n.kind==='group').map(n=>n.arrange[3]),[13,32,7]);
+ assert.equal(evaluateNode(layers[2],12/48).node.params[0],.55);
+ assert.deepEqual([p.output.columns,p.output.frames,p.output.loopExport],[7,49,false]);
+ assert.equal(exampleProject('examples.frostNova.name').root.children[0].children.length,6);
+});
 test('ring controls preserve legacy slot defaults and use discrete waveform animation',()=>{
  const type=BY_ID.get('RadialStreak');assert.deepEqual(type.defaults.slice(0,4),[14,.35,.06,.9]);
  for(const variable of ['baseRadius','flowSpeed','phase','ringWidth'])assert.equal(type.parameters.find(p=>p.variable===variable).default,0);

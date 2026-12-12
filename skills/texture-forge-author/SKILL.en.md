@@ -33,6 +33,8 @@ For a ZIP saved from the editor, read [Project handoff and tools](references/pro
 
 For editor state, undo/redo or project open/save, use forge_editor_state, forge_history, forge_project_open and forge_project_save. Inputs, history revisions and JSON/ZIP limits are documented in [Live editor and MCP connection](references/live-editor.en.md).
 
+For hits, charge-ups or loops, decide the canvas cycle, export duration, frame rate and endpoint policy first. Query `project schema` or `forge_schema` and use `animation-template` to write tracks. Native projects preserve beat markers and linked group properties. See [offline projects](references/offline-projects.en.md) for editing and readback. The web VFX workspace can compare A/B and exports B. For atlas checks, seam review and delivery, see [project tools](references/project-tools.en.md).
+
 ## 1. Understand the request
 
 Inspect supplied images/descriptions and identify subject, silhouette, repetition, color/texture and background. Resolve choices that affect implementation: exact reproduction versus approximation, static versus animated, desired adjustable parts and target dimensions. Infer what context already establishes; ask only material missing questions rather than requiring a questionnaire. A request for assessment alone does not authorize production.
@@ -81,7 +83,7 @@ Render formulas in the actual editor/CLI. Check defaults, endpoints, intermediat
 
 Validate SVG structure and inspect holes, strokes, gradients, clipping/alpha where rendering is available, then verify actual import. Check bitmap clarity, edges and background at target size. Bundled validate/render/check supports formula/generator JSON, not SVG/bitmaps. Do not substitute those checks for unsupported formats. State checks that could not be performed.
 
-Image/SVG entry: Graphics library → Create resource → Image. Formula JSON: Import files. Recommend only relevant processing:
+Image/SVG entry: Graphics library → Manage resources → Create resource → Image. Formula JSON: Import files. Recommend only relevant processing:
 
 - Remove residual backgrounds using specified-color or black-background extraction, tolerance and edge transition. Retain edge-connected filtering for outside-only removal. Disabling it also affects matching interior/subject colors.
 - Extract one color under color extraction/background processing. Pick the retained color on the original and adjust tolerance/transition. All matching pixels retain RGB and existing alpha; others become transparent. This is neither uniform tint nor recovery of original edge colors. It applies to bitmaps and can precede SVG conversion.
@@ -94,7 +96,7 @@ Keep an adequate-resolution bitmap when appropriate. Saving/importing confirms p
 
 ## 6. Delivery and feedback
 
-Deliver actual files, actual previews when available, and import instructions. State performed checks, remaining differences and visual decisions. Do not substitute stale images. The user previews in Create resource, then imports into the library; it appears in the sidebar immediately and can be added to the canvas.
+Deliver actual files, actual previews when available, and import instructions. State performed checks, remaining differences and visual decisions. Do not substitute stale images. Personal resources live in the currently connected local folder. Before creating or importing one, use Open library folder… to select a writable directory. Preview and choose Import into library. The sidebar and manager show the same resource. Adding it to the canvas creates an independent instance.
 
 For batches, deliver independent `.graphic.json` files selected together. An ordinary JSON collection ZIP must say **extract first, then select JSON**. Graphic resource packs must come from the official resource export workflow and be tested. For complete editable works, use bundled project create/edit/pack and open the native ZIP through File → Open project. See [delivery formats](references/authoring-guide.en.md#delivery-formats-and-batch-import). Do not fabricate a manifest or insert an empty one.
 

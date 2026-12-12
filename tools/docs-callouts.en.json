@@ -1,5 +1,31 @@
 {
   "AI 工具与 Skill 安装": "AI tools and Skill installation",
+  "effect-lab-particles": [
+    "Choose Particles",
+    "Open Test settings",
+    "Adjust count, lifetime, size, spin and gravity",
+    "Simulate HDR and bloom",
+    "Scrub to compare alpha and additive blending"
+  ],
+  "export-loop-check": [
+    "Sample with the current export settings",
+    "Inspect the difference between the last and first frames",
+    "Replay the loop boundary in slow motion",
+    "Inspect horizontal and vertical tile edges",
+    "Click a result to jump to the layer and sample time"
+  ],
+  "vfx-workspace": [
+    "Choose Frames on the ruler",
+    "Jump to Impact at frame 12",
+    "Generate the thumbnail grid",
+    "Click a cell in the 7 × 7 grid to inspect that frame"
+  ],
+  "shield-impact-point": [
+    "Select the outer shield group",
+    "Drag the gold ring to move the highlight and ripple together",
+    "Adjust the same point in the XY pad",
+    "Enter precise local coordinates"
+  ],
   "canvas-toolbar": [
     "Pan the view at any zoom, including Fit window",
     "Change viewing zoom only",

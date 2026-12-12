@@ -89,6 +89,13 @@ export function patternThumbnails(root){
  }
  function reset(){observer?.disconnect();queue.clear();near.clear();if(pending!==null)cancel(pending);pending=null;}
  return {
+  paint(canvas,state,{time=.3,seconds=time*state.output.seconds}={}){
+   if(released)return;
+   renderer??=new TreeRenderer(document.createElement('canvas'));
+   renderer.draw(state,canvas.width,canvas.height,{time,formulaSeconds:seconds,quality:1});
+   const context=canvas.getContext('2d');
+   context.clearRect(0,0,canvas.width,canvas.height);context.drawImage(renderer.canvas,0,0);
+  },
   observe(img,id,component=id,options={}){
    observer?.unobserve(img);queue.delete(img);near.delete(img);img.dataset.pattern=id;img.component=component;delete img.thumbnailError;
    const memoryKey=(options.source?'builtin:':'render:')+(options.visualKey??thumbnailVisualKey(component)),job={img,memoryKey,read:false,reading:false,key:null};jobs.set(img,job);keys.set(id,memoryKey);placeholder(img,job);

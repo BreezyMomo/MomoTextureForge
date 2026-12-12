@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
+import {helpSections} from '../web/user-help.js';
 import {skillPackage} from '../web/skill-downloads.js';
 import {decodeZIP} from '../web/resource-zip.js';
 const text=bytes=>new TextDecoder().decode(bytes);
@@ -23,6 +24,12 @@ test('both downloadable skills have their own entrypoint and all reference links
 test('both Skill downloads match maintained bilingual instructions and effects use dynamic catalog context',async()=>{
  for(const kind of ['author','effects']){
   const files=await decodeZIP((await skillPackage(kind)).bytes);
+  const folder='texture-forge-'+kind+'/references/';
+  const references=await readdir(new URL('../skills/'+folder,import.meta.url),{recursive:true});
+  for(const name of references.filter(name=>name.endsWith('.md'))){
+   const entry=folder+name.replaceAll('\\','/');
+   assert.ok(files.has(entry),'Missing reference: '+entry);
+  }
   for(const [name,bytes]of files)if(name.endsWith('.md'))assert.equal(normalized(text(bytes)).trimEnd(),normalized(await readFile(new URL('../skills/'+name,import.meta.url),'utf8')).trimEnd(),name);
   if(kind==='effects'){
    assert.ok(!files.has('texture-forge-effects/references/patterns.md'));
@@ -34,4 +41,18 @@ test('both Skill downloads match maintained bilingual instructions and effects u
 test('generated parameter guidance contains display labels rather than internal message IDs',async()=>{
  const text=await readFile(new URL('../skills/texture-forge-effects/references/layout-parameters.md',import.meta.url),'utf8');
  assert.ok(text.includes('网格列数'));assert.ok(!/\b(?:editor|ui|arrangement)\.[A-Za-z]/.test(text));
+});
+
+test('the editor and the Effects Skill ship the same manual in both languages',async()=>{
+ const pack=await decodeZIP((await skillPackage('effects')).bytes);
+ const topics={workspace:'workspace',layout:'layout-compositing',animation:'animation-export',image:'image-editor',recipes:'recipes'};
+ for(const language of ['zh-CN','en']){
+  const sections=helpSections(language);
+  for(const [id,file] of Object.entries(topics)){
+   const path='texture-forge-effects/references/'+file+(language==='en'?'.en.md':'.md');
+   const body=sections.find(section=>section.id===id).body;
+   assert.equal(body,text(pack.get(path)).replace(/<!-- doc-language -->[\s\S]*?<!-- \/doc-language -->\s*/g,''),path);
+   assert.doesNotMatch(body,/<!-- doc-language -->/);
+  }
+ }
 });

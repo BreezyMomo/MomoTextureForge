@@ -6,15 +6,15 @@
 
 ## Main interface
 
-- The toolbar has the editable canvas name; File (new/open/save/share), undo/redo icons, Canvas settings and Export; Examples; then Layout, Appearance, language, Support and Help. Hover history icons for shortcuts. Narrow windows move Canvas settings into File while Examples stays visible. Resource management opens with Manage after View in the sidebar Graphics library panel. Help includes quick/detailed guides, two Skill ZIP downloads, and GitHub/Gitee source links. Extract Skills for a compatible AI application.
-- The default has four full-height columns: Graphics, Node tree, Canvas preview, and Inspector, using approximately 13%, 10%, 59%, and 18% of the width. The canvas column holds tools and playback. The inspector offers Shape (including coloring), Transform / Layout, Animation and Composite for single or batch editing; no selection means no node settings. Existing layouts are retained; Layout → Restore default layout adopts the four-column arrangement.
-- Save current preview as resource saves the entire canvas, solo object or trial result with editable structure. Selection alone does not narrow a normal canvas save. Save changes publishes a personal-resource version; existing canvas instances stay unchanged.
+- Rename the canvas in the toolbar. **File** contains New canvas, Recent drafts, Open project, Save project and sharing. Nearby are undo/redo, Canvas settings, Export and Examples. Narrow screens move Canvas settings into File. Open **Help** for tutorials and **AI tools** for Skill installation or ZIP downloads. Guidance works without connecting MCP.
+- The default four columns are Graphics library, Node tree, Canvas preview and Inspector, at about 15%, 13%, 50% and 22% of the width. Select a node for Shape, Transform / Layout, Animation and Composite, or select several for batch edits. Existing layouts persist. Use **Layout → Restore default layout** to restore four columns.
+- **Save as resource** preserves the editable content of the whole canvas, solo object or trial result. Selection alone leaves the whole canvas in scope. **Save changes** publishes a personal resource version and leaves existing instances intact.
 
 Errors remain in the upper-right notification area until dismissed; later success messages do not replace them. Older lists with retired graphics or missing dependencies are backed up, with unreadable entries set aside and other resources restored. The notification downloads original records and currently available dependencies. This backup is not a formal resource ZIP. Do not advise clearing browser storage or replacing unavailable graphics with unrelated ones. Only newly discovered unreadable entries trigger recovery notifications; retained historical backups do not repeat old warnings after reload.
 
-The sidebar library combines All / Favorites / Recent / Animated with search and multiselect category chips, without image/formula/group filters. Categories match any selected option; All or deselecting the last option clears category filtering. Categories come from unified-library resources. Star buttons toggle favorites; play icons mark animated graphics. Language changes retain filters without modifying projects or resources.
+In **Graphics library**, start with All, Favorites, Recent or Animated. Select one or more categories to match any of them, then combine with search and **All uses**. Uses include Skill bursts, Trails, Dissolve, UI lighting and Environment. If an item seems missing, return to All, clear categories and keywords and select All uses. Both the sidebar and manager accept space-separated terms and prioritize names and aliases.
 
-Built-ins are categorized by appearance and use, with formulas and generators together. Add Animated when only moving resources are needed. Read categories from the current catalog; do not treat old Radial, Shapes, Sigils or VFX categories as separate permanent entries. Old built-in copies, including early copies without a builtin marker, follow current categories without clearing storage, deleting copies or adding them again. Custom/imported resources retain their own categories. The search × clears the query while retaining filters; favoriting, parameter edits and filtering reuse loaded previews.
+Categories follow the current library. The star marks a favorite and the play icon identifies animation. Hover or focus an available animated thumbnail to preview one at a time. Playback stops on exit, when scrolled out of view or when switching tabs. Reduced motion keeps thumbnails static. Hovering never downloads remote packages. Enable **View → Compact thumbnails** for more cards per row. List view stays in one column.
 
 Toolbar Appearance independently controls complete themes, control styles, tabs and Compact/Comfortable density. Themes are Carbon & Gold, Ink & Cinnabar, Moon White, Celadon & Gold, Porcelain Moon, Dunhuang Minerals and Lotus & Lavender. Each defines its own surfaces and brightness; there is no separate light/dark or system-following mode. Styles are Standard, Refined, Airy, Minimal, Soft, Aurora, Pulse, Cinema and Candy; tabs independently use Classic, Segmented, Pill or Underline. Style changes retain theme, interaction colors, tabs and density. Selecting a theme resets the four custom interaction colors; action, selection, navigation and parameter-control colors may then be adjusted separately. New browsers default to Carbon & Gold, Refined and Compact. Save stores browser preferences; Cancel or Esc restores all opening settings without changing artwork or exports. Animation, intervals, keys and recording retain consistent meanings across themes, with icons/text. Interface transitions honor system reduced motion.
 
@@ -26,19 +26,33 @@ Dock the node tree, sidebar library, canvas, inspector and timeline independentl
 
 Use ↗ or Alt-drag to float inside the page. Move with the upper-left handle, resize with the lower-right, or drag the tab back to dock. Floating does not create browser windows. Esc cancels.
 
-× closes a tab without deleting content. Reopen through Layout. Check hidden/merged tabs when parameters/timeline seem missing. Default, animation and canvas-focused presets are provided. Timeline toggles below the preview and opens automatically for recording/new tracks.
+**×** closes a panel and keeps its content. Check adjacent tabs, then reopen panels from **Layout**. Toggle **Timeline** below the canvas or start recording or adding a track to open it. A newly opened timeline spans the bottom by default. Saved placements persist.
+
+Use **Resource browsing layout** for a wider library or **Animation layout** for a timeline beneath the canvas column. The **Focus canvas** layout keeps just the canvas panel. For a temporary focus change, use Tab as described below.
 
 Current layouts autosave per browser/origin. Save up to 12 named layouts, replacing matching names, then apply/delete them. They contain positions/proportions/tabs/visibility, not nodes/parameters/animation, and do not travel in projects/shares or across origins. Layout changes preserve canvas/list/undo.
 
-Examples open editable independent canvases, with construction descriptions. Initial VFX cards show slashes, flashes, shock rings, vortices and dissolve masks. Thumbnails are static; play the opened canvas. One-shots omit loop export, vortices loop, dissolve defaults to opaque Height. Links retain duration/frames/channel/alpha. Four UI backgrounds use repeated grids and default opaque color PNGs. Edit rows/columns/colors/widths and inspect seams; enable alpha to deliver just the pattern.
+## VFX workspace and comparison
+
+Choose **Layout → VFX workspace** for Node tree and Graphics library tabs on the left, a central preview, Inspector on the right and Timeline along the bottom. **Atlas check** opens above the inspector and collapses when you select a layer. Reopen it as needed. Changing Frame width, Columns or **Apply suggested layout** changes export settings. Click **Generate thumbnail grid** to sample. Click a filled cell to seek. Regenerate after edits. For more than 256 frames use **Open export settings** and the [export preview](animation-export.en.md).
+
+- Focus the canvas and press Tab to temporarily hide other panels. Press Tab or Esc to return. The button by the zoom controls also toggles focus. Inside an input, Tab moves between fields.
+- In 2D, **Zoom → 32 / 64 / 128 px** sets the canvas long edge in CSS pixels. To test a sprite in device pixels, use Effect preview below.
+- In the 2D composite, click **Set A**, then edit B. Switch between A and B to compare. Setting A again replaces it. Exit solo, local animation or resource trial mode if unavailable. Changing project or aspect clears A. Export always uses B.
+
+## Starting with an example
+
+When **Start with an example** appears, choose Hit flash, Energy vortex or Diamond lattice, or click **Start blank** to add graphics from the sidebar. In the toolbar **Examples** page, filter by category and click **Edit on canvas** to open a separate project. Cards show stills. Play the opened project to see motion. See [recipes](recipes.en.md).
+
+In the sidebar choose **All** or **Animated**, clear categories and search for “shock” or select a use. An **Examples** match opens an independent draft. Use **File → Recent drafts** to return to the previous canvas. The **＋ Add** button on a graphic inserts an instance into the current editing session.
 
 ## Unified library and canvas instances
 
 The sidebar is a compact view of the same resources managed in the library window. Built-in, local and subscribed remote resources appear directly, without an Add to sidebar library step. The first view shows all resources; later visits restore the last filter. Favorites and recent usage remain browser preferences. Remote use reads temporarily; Download persists resources for offline use.
 
-Library resources and canvas instances are two separate scopes. Use + Add or Add directly to canvas to create independent instances; a thumbnail or Try editing opens a trial. Save changes publishes a personal resource version. Save current preview as resource keeps a separate result. Built-in and remote edits become personal copies. Library saves, renames and deletions leave existing canvas instances unchanged.
+Click a sidebar thumbnail to try edits. In the trial, **＋ Add** inserts into the trial, **Add to canvas** inserts the result into the main canvas and **Return to canvas** just returns. Outside a trial, **＋ Add** inserts into the main canvas. In the window opened by **Manage**, **Add directly to canvas** always targets the main canvas. Save built-in or remote edits as personal copies.
 
-Create resource supports Image, Import files, Formula and Generator. Saved or imported resources appear in the sidebar immediately. Export selected resources as complete ZIPs with dependencies. Personal resources can be renamed or deleted; deletion removes their packages, thumbnails and historical versions while preserving files referenced by other entries. Library folder → Clean unused files previews leftovers before deletion, supports retries and leaves existing canvas copies unchanged. Canvas undo does not roll library versions back.
+In the manager, expand **Manage resources → Create resource** for images, file imports, formulas and generators. Once saved, graphics are available in the sidebar. Export selected resources as a ZIP with dependencies. Removing a personal resource deletes its package, thumbnail and version history while keeping files still in use. Review the list before cleaning unused folder files. Canvas undo cannot revert library changes.
 
 On upgrade, unchanged legacy copies reuse their originals. Personal parameters, colors, effects, keys, compositions or renamed entries become independent resources with their source relationships and favorites. Failed entries retain preview, original records and dependencies for retry. Successfully saved and verified entries are removed from browser storage; no separate list is maintained.
 
@@ -77,9 +91,15 @@ Groups offer whole/random/sequential instance content. See [Arrangement](layout-
 
 Shape selects the current/basic graphic, name/visibility and exclusive parameters. Its dropdown normally includes loaded/current graphics, not the entire catalog. Use the library when missing. Consult exported catalog metadata for current names/ranges/motion and conditional Gear/Star controls. Reset restores defaults; randomize is exploratory, not a deterministic reproduction step. Zero feather still antialiases; added feather softens explicitly. New nodes start crisp while existing resource defaults remain.
 
+Select one node and open **Filter fields**. Search the current tab by label, alias or variable, or narrow to Changed, Keyed, Favorites or Locked. Changing nodes or tabs clears the filter. While expanded, star fields to favorite them. Lock graphic parameters to exclude them from **Randomize**. Manual edits and resets remain available. Favorites and locks persist in this browser and are shared for matching parameters of the same graphic.
+
+To edit several layers with one value, color or hit position, select their group and open **Shape → Group controls**. See [Animation and export](animation-export.en.md).
+
 ## Saving and sharing
 
-Save project writes a canvas ZIP with dependencies; Open project restores it. Autosave is not backup. Custom/offline configurations share as project files; simple built-in configurations can use links.
+**File → Recent drafts** lists canvases and example copies by save time. Check the thumbnail and timestamp. Reloading a tab prefers its own draft. Opening a fresh editor prefers the latest ordinary canvas. Concurrent edits in separate tabs can create separate copies. Reopen the list if another tab changed the selected entry. Confirming deletion removes the local draft and keeps downloaded projects and library files.
+
+Drafts belong to this browser and site. Clearing site data can erase them. Back up important work with **File → Save project** to download a ZIP with dependencies. Restore with **Open project**. Sharing custom resources or an offline canvas produces a project file. Simple built-in compositions may use configuration links.
 
 The library is independent of the canvas: opening or creating projects does not change it. Project ZIPs include canvas dependencies; back up the complete library with resource ZIPs or a bound folder. Personal legacy-list changes migrate to independent resources; successfully verified browser records are removed. Nothing syncs across devices/origins automatically.
 
@@ -93,9 +113,11 @@ Read [Remote libraries](remote-libraries.en.md) for subscription, downloads, off
 
 ## Filters and material preview
 
-Composite postprocessing includes blur, Bloom, sharpening, chromatic aberration and toon levels with keys. Radii normalize to 512 pixels. Groups composite before filtering. Normal preview exposes strength, algorithm, flips, inverted height and smoothing shared with exports/packed channels. Color-image luminance supplies height even inside opaque regions. Strength/smoothing normalize to a short side of 512; sampling size affects detail, not strength scale.
+To include blur or bloom in the work, select a node and add effects in **Composite → Post-processing**. Groups composite their children first. Effect order and keys travel with the node. See [Arrangement and compositing](layout-compositing.en.md).
 
-Texture channels include Color/Height/Normal/Custom RGBA; preview modes include 2D canvas/3D material. 2D normals show exportable pixels; 3D normals light a neutral material, Color prints flat and Height shows grayscale. Sphere/plane/cube update with parameters, time and playback. Drag, light, roughness, metalness and repeat affect viewing only. Return to 2D for canvas tools. Preview switches do not change export content; choose Normal explicitly in Export.
+Normal preview exposes strength, algorithm, flips, inverted height and smoothing shared with exports and packed channels. Color-image luminance supplies height even inside opaque regions. Strength and smoothing use a reference short side of 512 pixels. Sampling size affects detail.
+
+Texture channels include Color/Height/Normal/Custom RGBA; preview modes include 2D canvas, 3D material and Effect preview. 2D normals show exportable pixels; 3D normals light a neutral material, Color prints flat and Height shows grayscale. Sphere/plane/cube update with parameters, time and playback. Drag, light, roughness, metalness and repeat affect viewing only. Return to 2D for canvas tools. Preview switches do not change export content; choose Normal explicitly in Export.
 
 ## Parameter status guidance
 
@@ -103,22 +125,34 @@ Animation-controlled fields/reset follow tracks. Record changes edits keys now; 
 
 Inactive settings retain values while dependencies are unmet: zero smoke amount, zero UV speed or disabled contours. Guidance reflects evaluated time. Contour/rule layouts indicate group requirements and explain sources/candidates.
 
-## Effect blending preview
+## Effect preview and tests
 
-Effect mode displays the current sampled channel over backgrounds, usually Color. Dark/light/combined/custom backgrounds and alpha/additive/both support up to four tiles from one frame. Alpha preserves occlusion; additive adds RGB × alpha.
+Start with **Texture channel → Color**, then **Preview mode → Effect preview**. Choose a dark, light, custom or local background, or compare dark and light together. Alpha blending preserves occlusion. Additive blending adds color weighted by opacity. Compare both blends on both backgrounds at once. Views share the sample for each time. Return to 2D to edit position and UV.
 
-Playback/scrubbing/keys and inspector edits remain live; canvas/UV dragging pauses until 2D returns. Size 20–100% and brightness 0–3 are viewing controls. Reset restores dark, alpha/additive, 80% size and brightness 1. They do not persist in projects or affect node/export alpha, PNG or sequences. Confirm target-engine HDR/color space/material behavior separately.
+Choose a **Test**, open **Test settings** and play or scrub the timeline. Esc closes settings. Tests affect viewing only. Projects, resources and exports retain the underlying work. To deliver a matching effect, author it with nodes, arrangements, keys and postprocessing or implement it in the target engine.
+
+| Test | What to inspect |
+| --- | --- |
+| Single sprite | Choose Relative or a long edge of 32, 64 or 128 device pixels in **Target size**. Relative display size is 20–100%, preview brightness is 0–3×. Switch to one blend if a small pane clips the sprite. |
+| Overlap | Spread 2–6 copies and offset them by 0–0.5 seconds. Zero shares one frame. Nonzero offsets sample copies separately to compare simultaneous and staggered peaks. |
+| Particles | 2–64 particles share the current texture frame. Adjust mean lifetime (0.1–5 seconds), gravity, random scale and rotation. Target size sets the reference emission area. |
+| Trail | The horizontal axis follows an arc and the vertical axis spans its width. Bend by −180° to 180° and scroll at −2 to 2 cycles/s. Stop scrolling to inspect seams, then adjust direction and tail taper. |
+| Dissolve | Luma × alpha or alpha dissolves a test swatch, darkest areas first. Disable timeline following to adjust progress and rim width manually. |
+
+**Local scene** accepts PNG, JPEG and WebP up to 32 MB and 16,777,216 pixels. The image fills each viewport from the center and stays in page memory. MCP preview captures substitute a dark background. Clear the image, reset the preview or reload to release it.
+
+Enable **Simulate HDR and bloom** to adjust exposure, threshold, bloom amount and blur radius. Where supported, highlights are extracted from floating-point values before tone mapping. The 8-bit fallback cannot recover clipped highlights. Reduce staggered copies or target size if playback slows. Verify color space, material response and final brightness in the target engine.
 
 ## Parameter display language
 
 Select Chinese/English directly in the toolbar. Codes/types/order cannot be edited by users. Selected-language aliases win, then configured order, then variables. Third-party resources can supply one language; inactive imported aliases remain preserved. Hover reveals variables. Guidance should include display names and identifiers without treating aliases as formula/key bindings. Alias editors use fixed nonduplicate selectors.
 
-The preference also covers library, previews/export, timeline, layouts, examples and help. User project/node names/code remain untouched. Default graphic names remain data; displayed names resolve resource aliases rather than UI catalogs. Use real names, not UI IDs such as `menu.file`, when entering aliases.
+The language setting also covers the library, previews, exports, timeline, layouts, examples and help. Project names, node names and code stay as authored. The editor reads graphic names from the resource aliases. Use a display name such as “Radius” when entering an alias.
 
 Multilingual graphic names are edited beside default names with fixed choices, shared by built-ins/custom resources. Library/list/remote indexes display selected-language-first, then default, and search all aliases/IDs. JSON/ZIP preserve metadata; composition publishing/list rename support it. New nodes use the then-current display name, then persist independently.
 
 The sidebar and manager show the same built-in, local and remote resources, without a separate reusable-copy collection.
 
-Thumbnail grids automatically add or remove columns based on available panel width, with a minimum card width of about 120px. Widen the panel for three, four or more columns; narrow panels fall back to one. View → List remains a single column.
+Thumbnail grids adapt to panel width. To inspect details, turn off Compact thumbnails or widen the library panel.
 
 Node effect order is saved with the node and changes rendering, unlike inspector-module order. Use an outer group for whole-composition processing; see [layout and compositing](layout-compositing.en.md).

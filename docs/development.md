@@ -55,7 +55,7 @@ UI 动效使用独立的 `createMotion({view})` 实例，产品适配层维护�
 | Shader适配与交付 | `web/shaders/graphics/`、`web/shaders/postprocess/`、`web/shaders/handdrawn/`、`web/engine-shader-contract.js` | [Shader职责规范](../skills/texture-forge-author/references/shader-architecture.md)、[导出范围](14-shader-reference.md) |
 | MCP与离线创作 | `editor-mcp.mjs`、`portable-authoring-cli.mjs`、`web/editor-live-authoring.js` | [MCP能力](mcp-capabilities.md)、[CLI](../AI_AUTHORING_CLI.md) |
 | 外观与控件 | `web/appearance.js`、`web/theme-tokens.css`和组件样式 | [界面设计规则](ui-design-guidelines.md) |
-| Skill | 中文创作入口在`web/ai-authoring.js`，英文入口与参考资料在`skills/texture-forge-author/`；效果指导源在`skills/texture-forge-effects/` | 修改后生成下载包，勿只改`*-runtime.js`或`site/index.html` |
+| Skill | 在 `skills/texture-forge-author/` 与 `skills/texture-forge-effects/` 维护两套中英文入口与参考资料 | 修改后生成下载包，勿只改`*-runtime.js`或`site/index.html` |
 | 教程与截图 | `docs/`、`tools/capture-docs.mjs`、`tools/docs-annotations.mjs`、`tools/docs-callouts.en.json` | 中英文配对维护；截图使用独立演示页面 |
 
 新增Shader先区分生成图形与处理图像，再明确输入输出。通用后处理独立复用，网页支持与引擎适配分别验收。统一手绘核心由`build-handdrawn.mjs`嵌入，`build-authoring-kit.mjs`同步到Skill；旧轻量填充、冻结描边和dynamic-handdrawn不再是交付路径。详细契约在上述规范中维护，不在每个文档重复一份。
@@ -150,7 +150,9 @@ node tests/startup-browser-check.mjs
 
 启动页检查覆盖加载阶段、正常进入编辑器、WebGL 初始化失败后的错误详情与重试，以及单文件版的编辑器、示例和验证视图。
 
-`skills/texture-forge-effects/` 是效果指导 Skill 的维护源。创作 Skill 的一部分文本和随附 CLI 由构建脚本生成，修改相应源文件后运行 `build-authoring-kit.mjs`。生成文件不要只手改嵌入内容。
+两套 Skill 的入口和手写参考资料都在 `skills/`。修改时同步相邻的 `.md` 和 `.en.md`。运行 `node build-authoring-kit.mjs` 更新两个 ZIP、网页安装内容、创作提示词、便携 CLI、示例与两版排列参数表。生成的 `web/authoring-text-runtime.js` 读取创作入口和创作规范，`web/ai-authoring.js` 负责组装提示词。应用内的工作区、排列、动画、图片与配方帮助直接使用效果指导 Skill 中对应语言的章节。
+
+完成后运行 `node --test tests/skill-downloads.test.mjs tests/ai-authoring.test.mjs tests/ui-language.test.mjs`，核对源文档、下载内容和帮助。静态站构建后运行 `node tests/ai-tools-browser-check.mjs --built`，在隔离目录验证安装、更新和下载。
 
 按改动选择验证，不把编译通过等同于视觉验收：
 
@@ -297,7 +299,7 @@ PSD 编码器许可见 [PSD-LICENSES.txt](../web/vendor/PSD-LICENSES.txt)，需�
 
 `web/parameter-metadata.js` 校验变量和别名；`web/language-config.json` 定义编译时语言编码、原生名称和默认语言，`web/language.js` 维护独立语言偏好与固定回退顺序；`web/ui-language.js` 只翻译应用声明的界面文案，不观察或重写任意用户内容。内置定义使用 `variable` 和 `aliases`，公式 ABI、slot、key 与动画路径保持原样。行为使用 `role`，不能再通过 label 判断羽化或图片模式。旧资源包仅在校验/显示边界兼容 label-only 定义，不能为迁移元数据直接改写旧资产，以免破坏原哈希。
 
-参数显示通过 `parameterLabel`，不要给已解析的别名再套界面字典，否则会破坏作者设置的回退语言。别名修改参与资源哈希，语言切换不参与。固定界面文案采用稳定语义 key，中英文分别放在 `web/locales/zh-CN.json`、`web/locales/en.json`，由 `web/locales/catalogs.js` 注册。调用 `uiText('menu.file')`，动态句子用 `uiFormat(key, ...values)` 插值，插入的用户名称保持原文。HTML 使用显式 `data-i18n` 及属性绑定，不按中文内容反查。`messageError(key, ...values)` 携带错误身份，界面用 `uiError` 显示；Worker 通过序列化保留身份和插值数据。修改措辞只修改对应语言文件，不能重命名稳定 key。构建时 `tools/i18n-audit.mjs` 校验语言文件同键、占位符一致和引用完整。内置图形通过 `graphicLabel` 显示英文，元数据保持原样；自定义资源名称不经过界面字典。下拉框翻译显示文本，不翻译选项值；不要用中文标题或翻译结果作逻辑判断与DOM选择器。界面支持简体中文与英文；全局入口和别名编辑器只允许选择该配置提供的语言，不能手输编码、增加类型或重排语言。导入资源中的未启用语言别名保留在资源内，但不作为当前构建的回退语言。英文帮助内容在 `web/locales/help-en.js`，仓库文档分别维护中文与英文 Markdown。
+参数显示通过 `parameterLabel`，不要给已解析的别名再套界面字典，否则会破坏作者设置的回退语言。别名修改参与资源哈希，语言切换不参与。固定界面文案采用稳定语义 key，中英文分别放在 `web/locales/zh-CN.json`、`web/locales/en.json`，由 `web/locales/catalogs.js` 注册。调用 `uiText('menu.file')`，动态句子用 `uiFormat(key, ...values)` 插值，插入的用户名称保持原文。HTML 使用显式 `data-i18n` 及属性绑定，不按中文内容反查。`messageError(key, ...values)` 携带错误身份，界面用 `uiError` 显示；Worker 通过序列化保留身份和插值数据。修改措辞只修改对应语言文件，不能重命名稳定 key。构建时 `tools/i18n-audit.mjs` 校验语言文件同键、占位符一致和引用完整。内置图形通过 `graphicLabel` 显示英文，元数据保持原样；自定义资源名称不经过界面字典。下拉框翻译显示文本，不翻译选项值；不要用中文标题或翻译结果作逻辑判断与DOM选择器。界面支持简体中文与英文；全局入口和别名编辑器只允许选择该配置提供的语言，不能手输编码、增加类型或重排语言。导入资源中的未启用语言别名保留在资源内，但不作为当前构建的回退语言。内置快速上手和许可正文在各语言 JSON，其他帮助章节通过 `web/user-help.js` 读取效果指导 Skill 的中英文参考资料。
 
 验证：`node --test tests/parameter-language.test.mjs`、`node tests/parameter-language-browser-check.mjs`；构建后再执行 `node tests/parameter-language-browser-check.mjs --built`，检查固定语言选项、非法选择拒绝、持久化、回退、项目/撤销/渲染不变和编辑器元数据。
 
@@ -317,7 +319,7 @@ PSD 编码器许可见 [PSD-LICENSES.txt](../web/vendor/PSD-LICENSES.txt)，需�
 
 保留中文 `.md` 与相邻英文 `.en.md`，不使用翻译词库。每篇顶部提供语言切换，正文链接跳到当前语言的文档；截图使用对应语言的界面，代码、示例共用。API 名称、配置键和数据格式保持原样，两版内容同步维护。`web/documentation-links.js` 将网页详细说明在 `zh-CN` 时指向中文，其余语言指向英文，并在语言切换后立即更新。GitHub/Gitee仓库入口在英文界面落到各自的英文README，中文界面保留仓库首页。
 
-Skill 构建同时包含中英文参考文档，并生成两版排列参数表。中文创作 Skill 入口及规范来自 `web/ai-authoring.js`，应修改源文本后重建，不能只改生成文件。运行 `node tools/check-docs.mjs`、`npm test`，构建后检查源码与静态版的说明链接。见[文档计划](plans/bilingual-documentation.md)。
+Skill 手写文档在 `skills/` 维护，构建流程见上方 Skill 生成一节。运行 `node tools/check-docs.mjs`、`npm test`，构建后检查源码与静态版的说明链接。见[文档计划](plans/bilingual-documentation.md)。
 
 ## Unity 标准模块维护
 

@@ -29,9 +29,9 @@ try{
  await context.addInitScript(()=>localStorage.setItem('momo-texture-language:v1',JSON.stringify(['en','zh-CN'])));
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('download',d=>downloads.push(d));
  await page.goto(address+'#tree='+Buffer.from(JSON.stringify(p)).toString('base64'));await page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
- await page.locator('#export-now').click();
  // Labels are selected from the semantic catalog, independent of test OS language.
  await chooseWorkbench(page,'language-settings','en');
+ await page.locator('#export-now').click();
  const select=page.locator('#global-controls select').first();await select.selectOption('gif');
  assert.equal(await page.locator('#global-controls select[aria-label="PNG precision"]').count(),0);
  assert.equal(await page.getByRole('combobox',{name:'GIF color limit',exact:true}).inputValue(),'256');
@@ -49,7 +49,14 @@ try{
  assert.equal(await page.locator('#play-duration').inputValue(),'0.3');assert.equal(await page.getByRole('spinbutton',{name:'Export duration (seconds)',exact:true}).inputValue(),'0.9');
  await page.getByRole('checkbox',{name:'Repeat GIF playback',exact:true}).uncheck();
  await page.getByRole('combobox',{name:'GIF palette',exact:true}).selectOption('local');
- await page.getByRole('checkbox',{name:'Transparent background',exact:true}).uncheck();
+ async function setBackground(mode){
+  await page.locator('#close-global').click();
+  await page.locator('#canvas-display-menu>summary').click();
+  await page.locator('#background').selectOption(mode);
+  await page.keyboard.press('Escape');
+  await page.locator('#export-now').click();
+ }
+ await setBackground('solid');
  const opaque=await download((offline?'file':built?'built':'source')+'-opaque-once.gif');assert.equal(opaque.loopCount(),null);assert.equal(opaque.frameInfo(0).transparent_index,null);
  // Cancel a live animation and verify that a subsequent worker can export normally.
  await page.getByRole('spinbutton',{name:'Pixel width',exact:true}).fill('512');await page.getByRole('spinbutton',{name:'Pixel width',exact:true}).press('Tab');
@@ -57,7 +64,7 @@ try{
  await page.getByRole('spinbutton',{name:'Pixel width',exact:true}).fill('64');await page.getByRole('spinbutton',{name:'Pixel width',exact:true}).press('Tab');
  await download((offline?'file':built?'built':'source')+'-after-cancel.gif');assert.equal(downloads.length,count+1);
  // PNG sequence and atlas must sample the same repeated cycle as GIF.
- await page.getByRole('checkbox',{name:'Transparent background',exact:true}).check();
+ await setBackground('transparent');
  await select.selectOption('frames');await page.getByRole('combobox',{name:'PNG precision',exact:true}).selectOption('8');
  await page.locator('#generate-export-preview').click();await page.waitForFunction(()=>document.querySelector('.tree-export-preview canvas')&&document.querySelector('.export-preview-overview img')?.naturalWidth>0);
  const module=page.locator('.tree-export-preview');await module.getByRole('button',{name:'Pause',exact:true}).click();await module.getByRole('slider',{name:'Preview frame',exact:true}).evaluate(e=>{e.value='4';e.dispatchEvent(new Event('input'));});assert.equal(await module.locator('output').innerText(),'Frame 5 / 9');
@@ -86,7 +93,10 @@ try{
 
  assert.equal(await page.locator('#global-controls input:disabled,#global-controls select:disabled').count(),0);assert.equal(downloads.length,beforePreview);
  assert.equal(await page.getByRole('spinbutton',{name:'Pixel width',exact:true}).inputValue(),'512');
- await chooseWorkbench(page,'language-settings','zh-CN');assert.equal(await page.locator('#generate-export-preview').innerText(),'更新预览');report.atlasPreview=[1024,1536];
+ // Exercise live relabeling without trying to click through the export overlay.
+ await page.locator('#language-settings').press('Enter');
+ await page.locator('[role=option][data-value="zh-CN"]').press('Enter');
+ assert.equal(await page.locator('#generate-export-preview').innerText(),'更新预览');report.atlasPreview=[1024,1536];
  assert.deepEqual(errors,[]);report.pass=true;report.downloads=downloads.length;report.errors=errors;
  await writeFile(new URL((offline?'file':built?'built':'source')+'-report.json',directory),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

@@ -4,9 +4,11 @@
 [简体中文](authoring-guide.md) · [English](authoring-guide.en.md)
 <!-- /doc-language -->
 
-Help choose formula, generator, SVG or bitmap first. Confirm only when the route is undecided and not delegated. Use image tools where useful, explaining invented detail; otherwise provide editor/Photoshop steps. Do not claim unseen reference details. This format covers scalar formulas only. Import SVG/bitmaps through Graphics library → Create resource → Image. Deliver image/formula compositions as separate resources plus instructions.
+Help choose formula, generator, SVG or bitmap first. Confirm only when the route is undecided and not delegated. Use image tools where useful, explaining invented detail; otherwise provide editor/Photoshop steps. Do not claim unseen reference details. This format covers scalar formulas only. Import SVG/bitmaps through Graphics library → Manage resources → Create resource → Image. Deliver image/formula compositions as separate resources plus instructions.
 
 Deliver a UTF-8 JSON with `schema: momo.graphic-authoring/v1`. Select/paste it in Create resource → Import files, preview, then save after successful compilation. Do not generate resource IDs, slots, hashes or ZIP manifests.
+
+Before creating or importing personal resources, select a writable directory with Open library folder…. The sidebar and manager use the same folder. Existing canvas instances remain independent. Deliver layered animations, beat markers and linked properties as a [native project ZIP](offline-projects.en.md) and open it via File → Open project….
 
 ## Delivery formats and batch import
 

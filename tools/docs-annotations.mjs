@@ -7,6 +7,32 @@ const css=(selector,label)=>({selector,label});
 const role=(role,name,label=name)=>({role,name,label});
 const field=(name,label=name)=>({field:name,label});
 export const annotations={
+ 'effect-lab-particles':[
+  {...css('.effect-lab-bar [data-lab=mode]','选择粒子发射'),corner:'right'},
+  {...css('.effect-lab-open','打开测试设置'),side:'bottom'},
+  {...css('.effect-lab-group:has([data-lab=particles])','调整数量、寿命、大小、旋转和重力'),align:'end',portion:[-.015,-.01,1.03,1.02]},
+  {...css('.effect-lab-hdr input','模拟 HDR 与泛光'),side:'left',portion:[-.25,-.25,1.5,1.5]},
+  css('#tree-time','拖动进度，比较透明与相加混合')
+ ].map(spec=>({...spec,numberOnly:true})),
+ 'export-loop-check':[
+  {...role('button',label('exportReview.run'),'按导出设置采样'),side:'right'},
+  css('.review-inspection .review-three figure:last-child','查看末帧与首帧的差异'),
+  {...role('button',label('exportReview.loop'),'慢放循环交界处'),side:'right'},
+  {...css('.review-inspection .review-two','检查横向和纵向平铺边缘'),align:'end',portion:[-.01,0,1.02,1.02]},
+  {...css('.review-result>.review-actions:last-child>button','点击定位结果，跳到对应图层和时刻'),side:'right'}
+ ].map(spec=>({...spec,numberOnly:true})),
+ 'vfx-workspace':[
+  css('#node-animation-editor .studio-units','将标尺切到帧'),
+  {...role('button',label('studio.beat.impact'),'点命中标记跳到第 12 帧'),side:'right'},
+  role('button',label('studio.previewGrid'),'生成动画缩略图'),
+  {...css('.studio-atlas-grid','点 7 × 7 图集中的格子检查对应帧'),side:'right'}
+ ].map(spec=>({...spec,numberOnly:true})),
+ 'shield-impact-point':[
+  css('#node-tree .tree-node-name','选中护盾最外层组合'),
+  {...css('#canvas-stage .studio-pin','拖动画布上的金色圆环，同时移动亮斑和扩散波'),portion:[-.25,-.25,1.5,1.5],side:'right'},
+  {...css('.studio-control .studio-point','在 XY 网格中调整同一受击点'),side:'right'},
+  css('.studio-control .studio-pair','输入精确的局部坐标')
+ ].map(spec=>({...spec,numberOnly:true})),
  'canvas-toolbar':[css('#pan-preview','切换平移视图，缩小或适应窗口时也可拖动'),css('#zoom','只调整观看缩放'),css('#reset-canvas-view','适应窗口并重新居中'),css('#canvas-display-menu>summary','设置背景、轴心和节点区域'),css('#canvas-tile-menu>summary','选择平铺检查数量')].map(spec=>({...spec,numberOnly:true})),
  'canvas-ratio':[{...css('#quick-canvas-aspect select','从预览顶部修改画布比例'),side:'right'},field(label('canvas.aspectWidth'),'输入宽度比例'),field(label('canvas.aspectHeight'),'输入高度比例'),role('button',label('canvas.applyAspect'),'应用比例，不修改节点参数')].map(spec=>({...spec,numberOnly:true})),
  'node-shortcuts':[css('#inspector>[data-module="editor.opacity"]>summary .module-pin','图钉将模块固定到当前节点'),css('.shortcut-scope-menu','选择当前节点或全部节点适用'),css('.node-shortcuts','直接编辑选中节点的快捷参数')].map(spec=>({...spec,numberOnly:true})),
@@ -109,7 +135,10 @@ export async function markScreenshot(page,name,clip=null,language='zh-CN'){
    let top=box.y-27;if(top<bounds.y+2)top=box.y+box.height+3;if(top+25>bounds.y+bounds.height)top=bounds.y+bounds.height-27;
    if(box.side==='left'){left=box.x-labelWidth-14;top=box.y+box.height/2-13;label.textContent+=' →';}
    if(box.side==='right'){left=box.x+box.width+14;top=box.y+box.height/2-13;label.textContent='← '+label.textContent;}
+   if(box.side==='bottom')top=box.y+box.height+3;
+   if(box.align==='end')left=box.x+box.width-labelWidth;
    if(box.corner){left=box.x-12;top=box.y-12;}
+   if(box.corner==='right'){left=box.x+box.width-12;top=Math.max(bounds.y+1,top);}
    left=Math.max(bounds.x+3,Math.min(left,bounds.x+bounds.width-labelWidth-3));
    label.style.cssText=`position:absolute;left:${left}px;top:${top}px;max-width:340px;white-space:nowrap;background:#ffcf66;color:#171a20;padding:3px 7px;border-radius:4px;box-shadow:0 1px 5px #0009;line-height:20px`;
    host.append(frame,label);

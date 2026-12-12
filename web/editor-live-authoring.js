@@ -1,3 +1,4 @@
+import {PANEL_IDS,menuPresets} from './dock-layout.js';
 import {createLiveRemote} from './editor-live-remote.js';
 import {createComponentSession} from './editor-component-session.js';
 import {applyProjectRecipe,authoringCatalog,authoringSchema,densityInfo} from './project-authoring.js';
@@ -57,7 +58,7 @@ export function createLiveAuthoring({getProject,commitProject,commitGraphicsList
   }
   if(operation==='workspace-state'||operation==='workspace-edit'){
    if(!getWorkspace)throw messageError('editorBridge.unsupportedOperation');const settings=getWorkspace(),before=JSON.stringify(settings),revision=await editorRevision(before);
-   if(operation==='workspace-state')return {settings,revision,panels:['nodes','library','canvas','inspector','timeline'],presets:['default','browse','animation','focus']};
+   if(operation==='workspace-state')return {settings,revision,panels:[...PANEL_IDS],presets:menuPresets.map(({id})=>id)};
    if(!controlWorkspace||revision!==args.expectedWorkspaceRevision||JSON.stringify(getWorkspace())!==before)throw messageError('editorBridge.conflict');if(!isActive())throw messageError('editorBridge.expired');
    controlWorkspace(args.operations);const next=getWorkspace();return {settings:next,revision:await editorRevision(JSON.stringify(next))};
   }

@@ -15,7 +15,7 @@ Download the [breathing-star starting project](examples/animation-star.json), op
 > Callouts: 1 Set the recording time; 2 Toggle Record; 3 Change the parameter to record.
 
 1. Select the breathing-star node and open **Transform / Layout**.
-2. Open **Animation editor & timeline** below the preview. Check that the scope is the canvas or intended node. **Layout → Animation layout** also opens it.
+2. Click **Timeline** below the preview. Check that the scope is the canvas or intended node and choose **Progress** for the ruler. **Layout → VFX workspace** also opens the timeline at the bottom.
 3. Move progress to `0`, enable **● Record**, and set region width to `0.35`.
 4. Move to `0.5` and set the same parameter to `0.8`.
 5. Move to `1` and return it to `0.35`.
@@ -47,9 +47,32 @@ When a width track exists, ordinary edits are controlled by animation. Use base-
 
 “Currently inactive” describes a parameter dependency; its setting is retained. Increase smoke blending above zero before adjusting smoke, set nonzero UV speed before changing scroll direction, or enable a contour before editing its width. Dependency guidance updates with timeline evaluation.
 
+### Mark beats and retime keys
+
+1. Choose **Progress**, **Frames** or **Seconds** in the timeline toolbar and enter a position in the adjacent field. For a 2-second cycle at 30 export FPS, progress 0.5 is frame 30 (counting from 0), or 1 second. Choose **Snap to export FPS** separately to align dragged keys to frame boundaries. Local rulers use the canvas cycle too. Parent speed changes and loops can affect actual playback times.
+2. Expand **Timing**, position the playhead, choose **Charge**, **Burst**, **Impact** or **Decay**, then click **Mark playhead**. Click a marker to jump to it or **×** to remove it. Marking the same beat again in the same scope moves it.
+3. Shift-select keys across layers. **Shift** moves all selected keys, **Time scale** changes their spacing relative to the earliest selected key, and **Stagger** adds a delay in the order you first selected each layer. Shift and stagger use the ruler units. With **Frames** selected, enter `0`, `0.5` and `2`, then click **Retime keys**. This halves the spacing and adds delays of 0, 2 and 4 frames to the first three layers. Keep the result within each layer's editable interval.
+
 ## 3. Apply animation templates
 
-Expand **Add track / Animation templates** and choose breathing scale, fade, full rotation, pop, horizontal entrance or UV scrolling. Applying a template replaces tracks for the same parameters and retains unrelated tracks. Save a project copy before replacing existing animation.
+Select a node, expand **Add track / animation template**, choose a template and click **Apply template**. Alongside breathing scale, fades, rotation, pop, slide and UV scrolling, try these templates on separate effect layers.
+
+| Template | Motion |
+| --- | --- |
+| Charge up | Opacity builds to a late peak, then fades out |
+| Impact flash | A sharp flash at the start drops off quickly |
+| Afterglow | An early peak gives way to a long fade |
+| Expanding wave | The region grows from zero to its original size while flashing and fading |
+
+The first three templates write opacity keys. Expanding wave also writes region width and height keys. Templates replace matching tracks and keep unrelated tracks. Save a project copy before replacing existing animation.
+
+### Link layers with group controls
+
+Select a group with children and open **Shape → Group controls → ＋ Add control**. Give it a name, choose a control type, check the target layers and click **Save links**. Adjust the new control in the group inspector.
+
+- **Position XY** lets you drag a handle or enter X and Y to set the same local coordinates on every target. Choose layers with a common parent. In the holographic shield impact example, select the top group and open Shape. Drag the gold ring on the 2D canvas to move both the flash and the ripple. The canvas handle appears for a single unarranged group with direct child targets.
+- **Mapped value** links one property per layer to the slider. Enter distinct values for 0% and 100%. For example, grow a ring's width from 0.2 to 1 while reducing a flash layer's opacity from 1 to 0. Playback end cannot precede the start. Repeat count takes effect during looping. Turn off recording to adjust controls that include either timing property.
+- **Solid tint** switches each target to an independent solid fill in the chosen color. Leave layers with gradients you want to keep unchecked.
 
 ## 4. Intervals, loops and local time
 

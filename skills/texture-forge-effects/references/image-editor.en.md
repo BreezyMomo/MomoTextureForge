@@ -4,7 +4,9 @@
 [简体中文](image-editor.md) · [English](image-editor.en.md)
 <!-- /doc-language -->
 
-Create resource has Image, Import files, Formula and Generator tabs with shared name/category/description. Successful preview can be imported into the library, then reused in the list/canvas. Skill downloads are in Help, not this dialog.
+Open **Graphics library → Manage** in the sidebar, then **Manage resources → Create resource**. Image, Import files, Formula and Generator share name, category and description. Bind a personal library folder with write access first. After checking the preview, click **Import into library**. The sidebar shows the new item immediately. **＋ Add** inserts into the current editing session. **Add directly to canvas** in the manager always targets the main canvas. Skill installation and ZIP downloads are under **AI tools**.
+
+If a screenshot is only a test backdrop, use **Background → Local scene** in [Effect preview](workspace.en.md). Create an image node here when the picture belongs in the work and its exports.
 
 ## Image tab
 

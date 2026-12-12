@@ -55,7 +55,7 @@ UI motion uses a dedicated `createMotion({view})` instance owned by the product 
 | Shader adaptation/delivery | `web/shaders/graphics/`, `web/shaders/postprocess/`, `web/shaders/handdrawn/`, `web/engine-shader-contract.js` | [Shader responsibilities](../skills/texture-forge-author/references/shader-architecture.en.md), [export scope](14-shader-reference.en.md) |
 | MCP/offline authoring | `editor-mcp.mjs`, `portable-authoring-cli.mjs`, `web/editor-live-authoring.js` | [MCP capabilities](mcp-capabilities.en.md), [CLI](../AI_AUTHORING_CLI.en.md) |
 | Appearance/controls | `web/appearance.js`, `web/theme-tokens.css` and component styles | [Interface design rules](ui-design-guidelines.en.md) |
-| Skills | Chinese authoring entry in `web/ai-authoring.js`; English entry/references in `skills/texture-forge-author/`; Effects source in `skills/texture-forge-effects/` | Regenerate downloads; do not edit only `*-runtime.js` or `site/index.html` |
+| Skills | Maintain both languages in `skills/texture-forge-author/` and `skills/texture-forge-effects/` | Regenerate downloads; do not edit only `*-runtime.js` or `site/index.html` |
 | Tutorials/screenshots | `docs/`, `tools/capture-docs.mjs`, `tools/docs-annotations.mjs`, `tools/docs-callouts.en.json` | Maintain paired languages and isolated demonstration pages |
 
 Separate graphic generation from image processing before extending Shaders and declare input/output contracts. Reuse generic postprocesses and validate web/engine support separately. `build-handdrawn.mjs` embeds the shared handdrawn core and `build-authoring-kit.mjs` includes it in Skills. Light fill, frozen-stroke and dynamic-handdrawn routes are retired. Maintain detailed contracts in the linked rules rather than duplicating them across documents.
@@ -150,7 +150,9 @@ node tests/startup-browser-check.mjs
 
 Startup tests cover loading, successful entry, WebGL errors/details/retry and standalone editor/examples/validation views.
 
-`skills/texture-forge-effects/` contains maintained guidance. Some authoring text and the portable CLI are generated; edit their sources and rebuild. Do not edit only embedded output.
+Maintain each Skill entry and its hand-written references as adjacent `.md` and `.en.md` files under `skills/`. Run `node build-authoring-kit.mjs` to update both ZIPs, web installation files, prompt text, portable CLI, examples and both arrangement parameter tables. Generated `web/authoring-text-runtime.js` contains the Authoring entry and specification. `web/ai-authoring.js` assembles the prompt. In-app help loads the workspace, arrangement, animation, image and recipe chapters from the Effects Skill in the selected language.
+
+Run `node --test tests/skill-downloads.test.mjs tests/ai-authoring.test.mjs tests/ui-language.test.mjs` to check the sources, downloads and help. After building the static site, run `node tests/ai-tools-browser-check.mjs --built` to verify installation, updates and downloads in isolated directories.
 
 Choose checks for the changed scope; compilation alone is not visual acceptance:
 
@@ -295,7 +297,7 @@ See [PSD-LICENSES.txt](../web/vendor/PSD-LICENSES.txt); rebuild the vendor bundl
 
 `web/parameter-metadata.js` validates identifiers/aliases. `web/language-config.json` fixes languages/native names/default at build time; `web/language.js` stores a separate preference and fallback order. `web/ui-language.js` translates explicitly declared UI messages, not arbitrary user content. Definitions use variables/aliases with unchanged ABI slots/keys/animation paths. Use roles for feather/image behavior, not labels. Legacy label-only resources are interpreted at validation/display boundaries without rewriting descriptors/hashes.
 
-Use `parameterLabel` once; do not feed resolved aliases into UI catalogs. Alias edits affect resource hashes, language switches do not. UI catalogs live in `web/locales/zh-CN.json` and `en.json`, registered in `catalogs.js`. Use stable `uiText` IDs, `uiFormat` for interpolation and explicit HTML bindings. `messageError` retains identity/values through Worker serialization; show with `uiError`. Edit wording in language files without renaming IDs. The audit checks matching IDs/placeholders/references. `graphicLabel` resolves resource-owned names. Translate option labels, never values or selectors/conditions. User-visible language choices are build-fixed; inactive imported aliases remain preserved. English in-app help lives in `web/locales/help-en.js`. Repository documentation has separate Chinese and English Markdown editions.
+Use `parameterLabel` once; do not feed resolved aliases into UI catalogs. Alias edits affect resource hashes, language switches do not. UI catalogs live in `web/locales/zh-CN.json` and `en.json`, registered in `catalogs.js`. Use stable `uiText` IDs, `uiFormat` for interpolation and explicit HTML bindings. `messageError` retains identity/values through Worker serialization; show with `uiError`. Edit wording in language files without renaming IDs. The audit checks matching IDs/placeholders/references. `graphicLabel` resolves resource-owned names. Translate option labels, never values or selectors/conditions. User-visible language choices are build-fixed; inactive imported aliases remain preserved. Quick start and licensing text live in the language JSON files. For the other help chapters, `web/user-help.js` reads the bilingual Effects Skill references.
 
 Validate parameters with `node --test tests/parameter-language.test.mjs` and `node tests/parameter-language-browser-check.mjs`; add `--built` after building. Checks cover choices, invalid selection, persistence/fallback, unchanged project/undo/pixels and editor metadata.
 
@@ -313,7 +315,7 @@ Run `tests/graphic-name.test.mjs` and source/built `tests/graphic-name-browser-c
 
 Keep Chinese `.md` files and adjacent `.en.md` editions, not a translation dictionary. Each pair has a language switch. Body links remain within the current edition; screenshots use the matching interface language, while code and example files are shared. Preserve API names, keys and formats. Update both editions together. `web/documentation-links.js` routes the detailed guide to Chinese for `zh-CN`, English for every other language, and updates immediately on selection changes. GitHub/Gitee entries open their English README in non-Chinese interfaces, retaining repository homepages for Chinese.
 
-Skill builders include both editions and generate both parameter tables. Chinese authoring entry/guide text comes from `web/ai-authoring.js`; edit that source rather than generated copies. Run `node tools/check-docs.mjs`, `npm test`, rebuild, and check the source/static guide links in a browser. See [documentation plan](plans/bilingual-documentation.en.md).
+Maintain Skill instructions in `skills/` and follow the Skill generation steps above. Run `node tools/check-docs.mjs`, `npm test`, rebuild, and check the source/static guide links in a browser. See [documentation plan](plans/bilingual-documentation.en.md).
 
 ## Maintain standard Unity modules
 

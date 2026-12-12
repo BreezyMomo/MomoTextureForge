@@ -1,0 +1,22 @@
+.export-review,.review-channels{display:grid;gap:8px;min-width:0;margin:12px 0;padding:12px;border:1px solid var(--ui-line);border-radius:var(--ui-control-radius);font-size:13px;line-height:1.45}
+.export-review [hidden],.review-channels [hidden]{display:none!important}
+.export-review .tree-note,.review-channels .tree-note{margin:0;line-height:1.45}
+.export-review .review-alert,#global-actions .review-alert{color:var(--ui-accent-text);font-weight:600;padding:7px 9px;background:var(--ui-selected);border-radius:var(--ui-control-radius)}
+#global-actions .review-alert{width:100%;white-space:normal;font-size:13px}
+.export-review[data-valid=false]{border-color:var(--ui-accent-text)}
+.review-values,.review-grid,.review-playback{font-variant-numeric:tabular-nums}
+.review-details summary{cursor:pointer;color:var(--ui-accent-text)}
+.review-details>*+*{margin-top:7px!important}
+.review-actions,.review-playback{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.review-actions:empty,.review-result:empty,.review-grid:empty{display:none}
+.export-review .review-actions :is(button,select),.export-review .review-details button,.review-channels button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4;height:auto;padding:6px 9px}
+.review-result{display:grid;gap:10px;min-width:0}
+.review-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-width:0}
+.review-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.review-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.review-tile{margin:0;min-width:0;text-align:center}
+.review-tile figcaption{font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.review-tile canvas,.review-playback canvas{display:block;max-width:100%;height:auto;object-fit:contain;border-radius:var(--ui-control-radius);margin:auto;background:repeating-conic-gradient(var(--ui-line) 0 25%,var(--ui-surface) 0 50%) 0/12px 12px}
+.review-tile canvas{width:100%;max-height:156px}
+.review-playback canvas{width:100%;max-height:190px}
+@media(max-width:470px){.review-channels .review-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -60,6 +60,21 @@ Keyframe progress wraps each cycle while formula/generator seconds keep advancin
 
 GIF, PNG sequences, PNG/EXR atlases and three-size atlases each include an **Animation preview** module within their existing export panel. Keep the format selected and choose **Generate preview**. Sequences/atlases provide playback, pause, frame scrubbing and **All frames**; GIF displays an actual animation encoded with the current palette, dithering, alpha threshold and repeat settings, with replay available. Parameter or format changes retain the old result with an explicit stale notice; choose **Update preview**. Export always reads current settings. Three-size atlases offer 64/128/256 preview tiers. Preview frames use up to 128 pixels on the longest side, reduced further when needed. Sequences/atlases display in 8-bit; GIF uses current encoding settings. Delivery dimensions and precision stay unchanged.
 
+### Check animation loops and tile seams
+
+At the bottom of the animation export panel, choose **Check loop and tiling → Run check**. The check samples each frame before encoding at the chosen frame rate, duration and output channel, up to 128 pixels on the longest edge. You can cancel without changing layers. GIF checks use the capped frame rate. Review palette and dithering separately in the GIF preview.
+
+![Flame sequence with loop differences, tile seams and layer attribution](images/en/export-loop-check.png)
+
+> Callouts: 1 Sample with the current export settings; 2 Inspect the difference between the last and first frames; 3 Replay the loop boundary in slow motion; 4 Inspect horizontal and vertical tile edges; 5 Click a result to jump to the layer and sample time.
+
+1. Compare the first frame, the last exported frame and their difference heatmap. Brighter areas indicate larger differences. Contrast adapts to each image. A separate sample at the exact end time helps distinguish a normal step of motion from a mismatched pose. When you omit the endpoint, the last exported frame usually falls one frame before it.
+2. Use **Loop seam** to replay the transition at quarter speed. The check flags sudden changes relative to nearby frames. An intentional flash, cut or one-shot animation can also produce a large change.
+3. Inspect the center lines of the horizontally and vertically shifted views. Each places opposing edges together and shows the frame with the largest excess edge difference relative to nearby pixels. For static images, use **Check tile edges** on the current frame.
+4. Choose a jump, the loop seam or a tile direction and click **Locate layers**. The tool mutes one layer at a time in a copy and ranks layers by the decrease in difference. Click a name to close export and jump to that layer and time. Masks, groups and blending may contribute together, so review the result visually.
+
+Transparent colors are weighted by coverage. Packed RGBA channels are compared independently. Scores show the root mean square of the largest channel change at each pixel. Small samples may miss fine lines or edges. Inspect the target resolution before delivery.
+
 ## 3. Choose PSD, SVG or EXR
 
 | Format | Use | Distinction |
@@ -77,6 +92,10 @@ The default threshold is 50%; smoothing reduces stepped edges. A 0% threshold in
 
 ## 4. When a budget limit appears
 
+**Atlas check** lists columns, rows, valid frames, empty cells, dimensions and estimated GPU memory. Estimates use uncompressed RGBA at 8 or 16 bits per channel and exclude mipmaps, engine compression and resampling. Three-size export lists each texture separately. If you exceed a limit, click the bottom warning to review alternative layouts, smaller frames or shorter durations. Changes apply only when you choose a suggestion and can be undone. A reduced preview can still play when the full atlas is too large.
+
+For example, **Frost Nova** has 49 frames. Its default 8 × 7 grid leaves 7 cells empty. The recommended 7 × 7 grid fits every frame. Expand **Unity import tips** for guidance on the current channel and sampling. Within budget, choose **Download atlas metadata JSON** to save a separate file describing the top-left row order, frame count, grid, frame rate, duration, channel and endpoint rule. Download it again after changing settings.
+
 - A single image is limited to 4096 pixels per side. Check the actual aspect-linked dimensions.
 - Atlases allow up to 8192 per side and 16,777,216 total pixels. Sequences and GIF allow up to 10,000 frames and 33,554,432 sampled pixels overall.
 - These limits cannot all be reached simultaneously. Maximum frame dimensions usually cannot accompany maximum frame count; devices may have lower limits.
@@ -90,6 +109,8 @@ The export title, close control and bottom actions remain visible while long set
 Open downloads in the target application and confirm dimensions, alpha, frame count, direction and color/normal channels. Save a project ZIP separately for later editing.
 
 ## 6. Pack nodes into RGBA
+
+Click **Inspect current frame channels** to see individual R, G, B and A grayscale views and an RGB view that ignores alpha. This reveals colors or masks hidden by low A values. Click again after changing the playback position to refresh the sample.
 
 Preview with **Texture channel → Custom RGBA** above the canvas. For delivery, choose **Export… → Output channel → Custom RGBA channels**. Preview and export modes remain independent; both use the same four source settings saved in the project.
 

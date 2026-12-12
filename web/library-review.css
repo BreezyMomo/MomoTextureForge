@@ -1,0 +1,74 @@
+/* The starter sits over an empty 2D canvas. It never changes preview geometry. */
+.canvas-starters[hidden],#library-examples[hidden],#canvas-stage:is(.effect-mode,.material-mode) .canvas-starters{display:none}
+.canvas-starters{
+ position:absolute;inset:0;z-index:3;margin:auto;width:min(500px,calc(100% - 24px));height:fit-content;max-height:calc(100% - 24px);
+ container:starter / inline-size;overflow:auto;overscroll-behavior:contain;padding:16px;border-radius:var(--ui-window-radius);
+ color:var(--ui-text);background:var(--ui-panel);box-shadow:0 16px 42px var(--ui-shadow);border:1px solid var(--ui-line-strong)
+}
+.starter-heading,.starter-actions,.draft-browser header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.starter-heading strong,.draft-browser header strong{font-size:16px}
+.canvas-starters .starter-heading,.draft-browser header{padding:0;height:auto;border:0;background:transparent}
+.starter-cards,.example-match-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.tree-editor .canvas-starters .example-tile,.tree-editor #library-examples .example-tile{
+ padding:0;display:grid;gap:0;min-width:0;overflow:hidden;border-radius:var(--ui-card-radius);border:1px solid var(--ui-line);
+ background:var(--ui-surface);color:var(--ui-text);font-size:12px;text-align:left
+}
+.tree-editor :is(.canvas-starters,#library-examples) button.example-tile:is(:hover,:focus-visible){border-color:var(--ui-accent);color:var(--ui-accent-text)}
+.example-art{position:relative;width:100%;min-width:0;background:radial-gradient(ellipse at center,#222932,#0e1119);aspect-ratio:1;overflow:hidden}
+.example-frame,.library-motion{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.library-motion{position:absolute;inset:0;background:#11141b}
+.graphics-card-preview .graphics-card-badges{z-index:1}
+.graphics-card-preview:focus-visible{outline:2px solid var(--ui-navigation);outline-offset:2px}
+.example-caption{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;line-height:1.5;padding:7px 8px}
+.tree-editor .canvas-starters :is(.starter-more,.starter-dismiss),.tree-editor #library-examples .example-more{
+ padding:4px 6px;background:transparent;border:0;box-shadow:none;font-size:12px;color:var(--ui-muted)
+}
+.tree-editor .canvas-starters .starter-recent{font-size:12px;min-height:30px;padding:5px 10px}
+.tree-editor .canvas-starters :is(.starter-more,.starter-dismiss):hover,.tree-editor #library-examples .example-more:hover{color:var(--ui-accent-text);background:var(--ui-hover)}
+@container starter (max-width:310px){
+ .starter-cards{grid-template-columns:1fr;gap:6px}
+ .tree-editor .canvas-starters .example-tile{grid-template-columns:48px minmax(0,1fr);align-items:center}
+}
+#library-examples{border-bottom:1px solid var(--ui-line-soft);padding:4px 0 9px}
+#library-examples .example-match-title{font-size:12px;color:var(--ui-text)}
+#library-examples .example-match-tiles{grid-template-columns:repeat(auto-fill,minmax(min(80px,100%),1fr));gap:6px;margin:8px 0 6px}
+#library-examples .example-caption{padding:4px 5px;text-align:center}
+#library-examples small{display:block;margin-top:3px;color:var(--ui-muted);font-size:11px;line-height:1.5}
+.tree-editor .library-browse-header #library-purpose{min-width:0;max-width:100%;padding:3px 6px;font-size:12px;color:var(--ui-text);background:var(--ui-surface)}
+.tree-editor .library-browse-header #library-purpose:has(option:not([value=""]):checked){color:var(--ui-navigation);border-color:var(--ui-navigation)}
+@container graphic-browser (min-width:190px) and (max-width:679px){
+ .library-browse-header{grid-template-columns:minmax(0,1fr) minmax(98px,1fr);align-items:start}
+ .library-browse-header :is(.tree-library-search,.library-browse-modes){grid-column:1/-1}
+ .library-browse-header #library-purpose{grid-column:2;grid-row:3}
+ .library-browse-header #library-category-disclosure{grid-column:1/-1;grid-row:3;pointer-events:none}
+ .library-browse-header #library-category-disclosure>summary{width:calc(50% - 6px);pointer-events:auto}
+ .library-browse-header #library-categories{pointer-events:auto}
+}
+@container graphic-browser (min-width:680px){
+ .library-browse-header #library-category-disclosure{grid-column:2}
+}
+#shape-library.tree-library-grid .tree-pattern-cards{grid-template-columns:repeat(auto-fill,minmax(min(84px,100%),1fr))}
+#shape-library.tree-library-compact .tree-pattern-cards{grid-template-columns:repeat(auto-fill,minmax(min(56px,100%),1fr));gap:4px}
+#shape-library :is(.component-add,.component-more>summary)>.editor-icon{display:none}
+#shape-library.tree-library-compact :is(.component-add,.component-more>summary)>span{display:none}
+#shape-library.tree-library-compact :is(.component-add,.component-more>summary)>.editor-icon{display:block;width:16px;height:16px}
+.tree-editor #shape-library.tree-library-compact .tree-pattern-text{font-size:11px;line-height:16px;padding:2px 3px}
+.tree-editor #shape-library.tree-library-compact .tree-pattern-card :is(.component-add,.component-more>summary){min-height:25px;font-size:11px;padding:2px;gap:1px}
+#shape-library.tree-library-compact .graphic-card-toolbar{padding:0 1px;min-height:22px}
+#shape-library.tree-library-compact .graphic-badges{gap:0}
+#shape-library.tree-library-compact .graphic-card-toolbar :is(.graphic-animated,.graphic-shader,.graphic-favorite){width:17px;height:20px;min-height:20px;padding:0}
+#shape-library.tree-library-compact .graphic-card-toolbar svg{width:15px;height:15px}
+#shape-library.tree-library-compact .component-more>summary::before{display:none}
+#shape-library.tree-library-compact .component-add{overflow:hidden;text-overflow:ellipsis}
+.tree-editor dialog.draft-browser{width:min(620px,92vw);max-height:82dvh;overflow:hidden;padding:18px;border:1px solid var(--ui-line-strong);border-radius:var(--ui-window-radius);background:var(--ui-panel);color:var(--ui-text)}
+.draft-browser[open]{display:flex;flex-direction:column;gap:12px}
+.draft-browser::backdrop{background:#0008}
+.draft-browser p,.draft-browser small{color:var(--ui-muted);font-size:12px;margin:0;line-height:1.6}
+.draft-cards{display:grid;overflow:auto;gap:8px;overscroll-behavior:contain}
+.draft-cards article{display:flex;align-items:center;gap:10px;border:1px solid var(--ui-line);border-radius:var(--ui-card-radius);padding:7px 10px;background:var(--ui-surface)}
+.draft-cards article[data-current]{border-color:var(--ui-selection-line)}
+.tree-editor .draft-browser button.draft-restore{display:flex;align-items:center;text-align:left;gap:12px;flex:1;min-width:0;border:none;background:none;box-shadow:none;padding:0}
+.tree-editor .draft-browser button.draft-restore:disabled{opacity:1;cursor:default}
+.tree-editor .draft-browser .draft-restore:not(:disabled):hover strong{color:var(--ui-accent-text)}
+.draft-restore img{background:#171a20;border-radius:var(--ui-control-radius);object-fit:contain;flex:none}
+.draft-restore span{display:grid;gap:5px;overflow-wrap:anywhere}

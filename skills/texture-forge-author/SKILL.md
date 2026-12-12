@@ -11,7 +11,7 @@ description: Create and edit Momo Texture Forge textures and native projects, st
 
 帮助用户把截图、参考图或文字想法变成可导入资源。流程：理解需求 → 辅助选择公式/生成器/SVG/位图 → 按需整理参考图 → 制作与验证 → 导入编辑器 → 根据反馈修改。公式最灵活，但不必强求公式。
 
-用户安装或更新本Skill时，从编辑器顶部“AI工具”选择Agent与Skill，点“选择目录并安装”后自行选择目录并授权；也可下载ZIP。目录、运行依赖、备份和本次安装结果见[安装与更新](references/installation.md)。不把安装文件成功当作运行依赖已安装，也不自动修改用户的Agent配置。
+用户安装或更新本Skill时，从编辑器顶部“AI 工具”选择Agent与Skill，点“选择目录并安装”后自行选择目录并授权；也可下载ZIP。目录、运行依赖、备份和本次安装结果见[安装与更新](references/installation.md)。不把安装文件成功当作运行依赖已安装，也不自动修改用户的Agent配置。
 
 用户要求启动或连接 MCP 时，先阅读[网页作品与 MCP 连接](references/live-editor.md)中的“AI 启动服务”，由 AI 定位实际 Skill 目录、检查或安装缺少的运行环境与依赖、后台启动或复用服务并验证健康状态。不要只给用户一组安装命令，也不要把已写入 Skill 文件当成服务就绪。服务可用后引导用户回网页第 3 步配置 MCP；未经要求不修改客户端配置。
 
@@ -32,6 +32,8 @@ Unity 实现优先读取[随资源交付的标准模块](references/unity-module
 用户提供“保存项目”的ZIP，希望AI理解调好的作品、提取贴图或接入游戏时，读取[作品交付与项目工具](references/project-tools.md)。使用随附CLI读取节点、关键帧与实际资源，渲染指定时间/节点并制作辅助贴图；导出Shader前查询支持报告。手绘统一使用[RGBA后处理](references/handdrawn-postprocess.md)：输入图像或实时RT，自动处理轮廓和填充；不提供轻量填充或冻结描边分支。图形目录导出入口不变，不自动连接或操作用户的编辑器。
 
 需要编辑器状态、撤销重做或打开／保存项目时，使用 forge_editor_state、forge_history、forge_project_open、forge_project_save；输入、历史版本和 JSON/ZIP 限制见[网页作品与 MCP 连接](references/live-editor.md)。
+
+制作打击、蓄力或循环特效时，先确定画布周期、导出时长、帧率与是否包含结束帧。用 `project schema` 或 `forge_schema` 查询动画模板，以 `animation-template` 写入真实轨道。节奏标记和组合参数联动随原生项目保存，编辑与回读见[离线项目](references/offline-projects.md)。网页“特效动画工作区”可对照 A/B，导出使用 B。图集预检、接缝检查及交付见[作品工具](references/project-tools.md)。
 
 ## 1. 理解需求
 
@@ -81,7 +83,7 @@ Unity 实现优先读取[随资源交付的标准模块](references/unity-module
 
 SVG按上述限制检查结构；有渲染能力时检查孔洞、描边、渐变、裁切及透明背景，最终仍需确认编辑器导入效果。位图检查目标尺寸下的清晰度、透明度、边缘及残留背景。随附validate/render/check命令支持公式和生成器JSON，不支持SVG或位图；不使用它们冒充这两类资源的验证。缺少执行或看图能力时，明确哪些检查未完成。
 
-针对实际图片给出必要操作，而不是罗列所有开关。图片和SVG入口均为“打开图形库 → 创建资源 → 图片”；公式JSON入口为“打开图形库 → 创建资源 → 导入文件”。在图片页中上传位图后，可以按问题选择：
+针对实际图片给出必要操作，而不是罗列所有开关。图片和SVG入口均为“图形库 → 资源管理 → 创建资源 → 图片”；公式JSON入口为“图形库 → 资源管理 → 创建资源 → 导入文件”。在图片页中上传位图后，可以按问题选择：
 
 - 背景残留：使用“剔除背景”，选择指定颜色去背景或黑底特效转透明，调整容差/边缘过渡。只去外部背景时保留边缘连通限制；内部封闭区域也要去除时，取消“只删除与边缘连通的背景”，提醒同色主体也可能被去掉。
 - 只想保留某种颜色：在“颜色提取与背景处理 → 处理方式”选择“提取指定颜色”，设置“保留的颜色”，或点击“吸取要保留的颜色”后在原图取色。匹配色在整张图中保留，其他颜色转透明；调整容差与边缘过渡可包含近似颜色。保留原有RGB和透明度，不是统一着色，也不会自动还原与背景混合的边缘原色；可接着转SVG提取轮廓。此项用于PNG/JPG/WebP，SVG源文件沿用已有处理能力。
@@ -94,7 +96,7 @@ SVG按上述限制检查结构；有渲染能力时检查孔洞、描边、渐�
 
 ## 6. 交付与反馈
 
-交付实际制作好的资源文件、有能力时生成的预览，以及对应导入步骤。简要报告已完成的检查、已知差异和需要用户确认的效果；没有预览时明确说明，不使用旧图冒充本次结果。用户在创建资源中预览后点击“导入图形库”，成功保存后即显示在左侧图库，直接添加到画布使用。
+交付实际制作好的资源文件、有能力时生成的预览，以及对应导入步骤。简要报告已完成的检查、已知差异和需要用户确认的效果；没有预览时明确说明，不使用旧图冒充本次结果。个人资源由当前绑定的本地文件夹提供。创建或导入前先用“打开图库文件夹…”选择可写目录。预览后点“导入图形库”，左侧图形库和资源管理会显示同一资源。添加到画布生成独立实例。
 
 批量公式可交付多个独立.graphic.json，在“导入文件”的文件选择框多选。普通JSON合集ZIP必须明确标注“先解压，再选择JSON”，不能让用户直接导入ZIP。图形资源包须由编辑器正式资源导出流程生成并复验；完整作品用随附project create/edit/pack命令交付原生项目ZIP，用户从“文件→打开项目”打开。格式区别与manifest.json报错处理见[创作规范的交付说明](references/authoring-guide.md#交付格式与批量导入)。不手工补写清单或空manifest.json。
 
@@ -109,6 +111,6 @@ This Skill includes scripts/texforge.mjs and its WebGL renderer. No Texture Forg
 3. Render with node scripts/texforge.mjs render <file> --time 0 --size 512 --output <output>/preview.png. For animation use node scripts/texforge.mjs check <file> --times 0,0.25,0.5,1,2 --size 256 --output <output>/previews.
 4. Read preview.report.json or previews/report.json. Exit 0 means success; 1 means failure. Inspect the PNG or contact-sheet.png to assess visual intent, then fix and repeat. A successful compile alone is not a visual pass. Compiler line numbers refer to generated GLSL. On failure do not use stale images from a previous run.
 5. Check parameter endpoints by changing defaults in a temporary copy and rendering again. --size accepts 16–2048; check supports up to16 times; --timeout accepts1000–300000 milliseconds (default60000). The process closes its headless browser and temporary local server automatically.
-6. Deliver the final JSON and a preview to the user. They import the JSON through “打开图形库 → 创建资源 → 导入文件”. Clearly report actual checks and any unavailable checks. Do not automatically publish, overwrite library resources or upload to third parties.
+6. Deliver the final JSON and a preview to the user. They import the JSON through “图形库 → 资源管理 → 创建资源 → 导入文件”. Clearly report actual checks and any unavailable checks. Do not automatically publish, overwrite library resources or upload to third parties.
 
 The first-run browser dependency is optional for text-only authoring. For the formula route, if commands cannot run, provide the JSON and explain that the user must validate it in the editor. Image recommendations do not require formula JSON.

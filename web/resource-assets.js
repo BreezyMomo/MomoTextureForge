@@ -3,6 +3,7 @@ import {prepareSVG,svgText,validateSvgText} from './svg-resource.js';
 import {validateImageProcessing,validateImageTransform,validateImageColor,prepareImageBitmap} from './image-processing.js';
 import {formulaUsesTime} from './formula-time.js';
 import {readResources} from './resource-storage.js';
+import {initialDraft,LEGACY_DRAFT,draftSession} from './canvas-drafts.js';
 import {GRAPHIC_LIST_KEY} from './persistent-graphic-list.js';
 import {BUILTIN} from './definition-runtime.js';
 import {CATALOG,BY_ID,CATEGORIES} from './catalog.js';
@@ -57,11 +58,22 @@ export function resourceRegistry(id){const asset=resources.get(id);if(!asset)ret
  return {catalog,sources:{},libraries:asset.libraries,vector};
 }
 export async function ensureAssetImages(ids){for(const id of ids){const a=resources.get(id);if(a?.kind==='image'&&!bitmaps.has(id))bitmaps.set(id,await prepareAsset(a));}}
+export async function restoreDraftAssets(stored){
+ for(const [id,asset] of stored){
+  if(resources.has(id))continue;
+  if(id!=='asset_'+await contentHash(asset))throw messageError("ui.localResourceIdentityMismatch");
+  validateAsset(asset);registerAsset(id,asset);
+ }
+}
 export async function restoreAssets(){
  const stored=await readResources();if(!Array.isArray(stored))throw messageError("ui.invalidLocalGraphicsList");
- for(const [id,asset] of stored){if(id!=='asset_'+await contentHash(asset))throw messageError("ui.localResourceIdentityMismatch");validateAsset(asset);registerAsset(id,asset);}
+ await restoreDraftAssets(stored);
+ try{
+  const draft=await initialDraft(stored);
+  if(draft)await restoreDraftAssets(draft.assets);
+ }catch(error){draftSession.error=error;}
  const used=new Set();function visit(n){if(!n)return;if(n.kind==='shape')used.add(n.type);if(n.packDensity){used.add(n.packDensity.base);for(const id of n.packDensity.keys)used.add(id);}if(n.arrange?.[0]===12){used.add(CATALOG[n.arrange[39]]?.id);for(const key of n.tracks?.['arrange.39']?.keys??[])used.add(CATALOG[key[1]]?.id);}for(const c of n.children??[])visit(c);visit(n.mask);}
- try{const draft=JSON.parse(localStorage.getItem('momo-texture-tree:draft:v1')||'null');visit(draft?.root);for(const e of draft?.projectResources??[])visit(e.root);}catch{}
+ try{const draft=JSON.parse(draftSession.initial?.text??localStorage.getItem(LEGACY_DRAFT)??'null');visit(draft?.root);for(const e of draft?.projectResources??[])visit(e.root);}catch{}
  try{const shelf=JSON.parse(localStorage.getItem(GRAPHIC_LIST_KEY)||'null');for(const e of shelf?.projectResources??[])visit(e.root);}catch{}
  await ensureAssetImages(used);
 }

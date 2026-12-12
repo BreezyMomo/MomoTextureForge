@@ -1,4 +1,5 @@
 import {chooseWorkbench} from './workbench-browser.mjs';
+import {savedDraft,saveInitialDraft} from './helpers/current-draft.mjs';
 import http from 'node:http';
 import path from 'node:path';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -19,7 +20,8 @@ try{
  const p=project();p.root.children=['Ring','Circle','Star'].map((type,i)=>{const n=node('shape',type);n.name=['Outer ring','Central disc','Star accent'][i];n.transform.width=n.transform.height=[.85,.45,.2][i];return n;});
  await page.goto('http://127.0.0.1:'+server.address().port+'/#tree='+Buffer.from(JSON.stringify(p)).toString('base64'));
  const settle=async()=>{await page.waitForFunction(()=>document.documentElement.dataset.ready==='true'&&!document.querySelector('.dock-motion'));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};await settle();
- const snapshot=()=>page.evaluate(()=>({draft:localStorage.getItem('momo-texture-tree:draft:v1'),undo:document.querySelector('#undo').disabled,hash:location.hash}));
+ await saveInitialDraft(page);
+ const snapshot=async()=>({draft:await savedDraft(page),undo:await page.locator('#undo').isDisabled(),hash:new URL(page.url()).hash});
  await page.locator('#node-tree .tree-node-name').first().click();const initial=await snapshot();
  const order=()=>page.locator('#inspector>.inspector-module').evaluateAll(es=>es.map(e=>e.dataset.module));
  assert.equal((await order())[0],'modules.shapeParameters');
@@ -30,7 +32,9 @@ try{
  const lastParameter=await params.locator('input[type=range]').last().boundingBox(),secondary=await params.locator('.inspector-secondary-actions').boundingBox();assert.ok(secondary.y>lastParameter.y+lastParameter.height,'group actions follow parameter values');
  const playColor=()=>page.locator('#play').evaluate(e=>getComputedStyle(e).backgroundColor);const stoppedColor=await playColor();assert.equal(await page.locator('#play').getAttribute('aria-pressed'),'false');await page.locator('#play').click();assert.equal(await page.locator('#play').getAttribute('aria-pressed'),'true');assert.notEqual(await playColor(),stoppedColor);await page.locator('#play').click();assert.equal(await page.locator('#play').getAttribute('aria-pressed'),'false');assert.equal(await playColor(),stoppedColor);
  report.checks.push('parameter actions follow values','playback state matches visual feedback','default parameter priority, keyboard reorder and explicit reset');
- await page.locator('#resource-actions-menu>summary').click();assert.equal(await page.locator('#save-selected-component').isVisible(),true);assert.match(await page.locator('#resource-actions-menu .workspace-scope-note').innerText(),/Outer ring/);await page.keyboard.press('Escape');
+ const resourceMenu=page.locator('#resource-actions-menu>summary'),scope=page.locator('#resource-actions-menu .workspace-scope-note');
+ await resourceMenu.click();assert.equal(await page.locator('#save-whole-library').isVisible(),true);assert.match(await scope.innerText(),/整个画布/);await page.keyboard.press('Escape');
+ await page.locator('#solo').click();await resourceMenu.click();assert.match(await scope.innerText(),/Outer ring/);await page.keyboard.press('Escape');await page.locator('#solo').click();
  await page.locator('#playback-settings>summary').click();assert.equal(await page.locator('#play-duration').isVisible(),true);await page.keyboard.press('Escape');assert.equal(await page.locator('#play').isVisible(),true);
  const categories=page.locator('#library-category-disclosure');assert.equal(await categories.getAttribute('open'),null);await categories.locator('summary').click();await page.locator('#library-categories button[data-value]').nth(1).click();assert.doesNotMatch(await categories.locator('summary').innerText(),/全部/);await page.locator('#library-categories button[data-value=""]').click();await categories.locator('summary').click();
  await page.screenshot({path:path.join(output,(built?'built':'source')+'-default.png')});
@@ -70,8 +74,10 @@ try{
  await page.locator('.momo-appearance-react [data-cancel]').click();
  report.checks.push('floating handles stay separate in all four tab styles');
  await drag('inspector',stack('canvas'),.9,.5);
- await page.locator('#shape-library .component-inspect').first().click();assert.equal(await page.locator('.resource-editing-note').isVisible(),true);assert.equal(await page.locator('#save-project').isDisabled(),true);assert.equal(await page.locator('#preview-update').isVisible(),true);
- await page.locator('#resource-actions-menu>summary').click();await page.keyboard.press('Escape');assert.equal(await page.locator('.resource-editing-note').isVisible(),true,'Escape closes the menu without leaving the resource session');
+ await page.locator('#shape-library .component-inspect').first().click();await page.locator('.resource-editing-note').waitFor();
+ await page.locator('#header-file-menu').click();assert.equal(await page.locator('#save-project').isDisabled(),true);await page.keyboard.press('Escape');
+ assert.equal(await page.locator('#preview-update').isVisible(),false,'built-in resources cannot be overwritten');
+ await resourceMenu.click();assert.ok(await page.locator('#save-whole-library').isEnabled());assert.match(await scope.innerText(),/试编辑/);await page.keyboard.press('Escape');assert.equal(await page.locator('.resource-editing-note').isVisible(),true,'Escape closes the menu without leaving the resource session');
  await chooseWorkbench(page,'language-settings','en');assert.equal(await page.locator('#play').innerText(),'Play');await page.locator('#return-work').click();assert.equal(await page.locator('.resource-editing-note').isVisible(),false);assert.deepEqual(await snapshot(),initial);
  report.checks.push('resource scope and saving affordances','playback translation after trial edit','view changes preserve project and undo');
  await page.locator('#workspace-layout-menu').click();await page.getByRole('button',{name:'Resource browsing layout',exact:true}).click();await settle();const savedLayout=await page.evaluate(()=>localStorage.getItem('momo-texture-forge:workspace-layouts:v1'));await page.reload();await settle();assert.equal(await page.evaluate(()=>localStorage.getItem('momo-texture-forge:workspace-layouts:v1')),savedLayout);
@@ -87,7 +93,7 @@ try{
   const placeholder=colorContrast(colors.placeholder,colors.field),filter=colorContrast(colors.fg,colors.bg);report.contrasts.push({theme,scheme,placeholder,filter});assert.ok(placeholder>=4.5,theme+'/'+scheme+' placeholder '+placeholder);assert.ok(filter>=4.5,theme+'/'+scheme+' filter '+filter);
  }
  await chooseWorkbench(page,'appearance-theme','yuebai');await page.locator('[data-save]').click();await page.screenshot({path:path.join(output,(built?'built':'source')+'-light.png')});
- await page.locator('#open-graphics-library').click();await page.locator('.graphics-card').first().waitFor();assert.equal(await page.locator('.graphics-browse-controls input').isVisible(),true);const firstCard=page.locator('.graphics-card').first();assert.equal(await firstCard.locator(':scope>button:visible').count(),1,'only Add to canvas is a direct card action');assert.equal(await firstCard.locator('.graphics-card-details .graphics-list-action').count(),1,'list insertion remains in details');assert.equal(await firstCard.locator('.graphics-added-state').isVisible(),true);await page.locator('.graphics-card-details').first().locator('summary').click();assert.ok(await page.locator('.graphics-card-details').first().getByRole('button').count()>0);await page.screenshot({path:path.join(output,(built?'built':'source')+'-library.png')});
+ await page.locator('#open-graphics-library').click();await page.locator('.graphics-card').first().waitFor();assert.equal(await page.locator('.graphics-browse-controls input').isVisible(),true);const firstCard=page.locator('.graphics-card').first();assert.equal(await firstCard.locator(':scope>button:visible').count(),1,'only Add to canvas is a direct card action');assert.equal(await firstCard.locator('.graphics-card-details .graphics-list-action').count(),1,'trial editing remains in details');assert.equal(await firstCard.locator('.graphics-origin-builtin').isVisible(),true);await page.locator('.graphics-card-details').first().locator('summary').click();assert.ok(await page.locator('.graphics-card-details').first().getByRole('button').count()>0);await page.screenshot({path:path.join(output,(built?'built':'source')+'-library.png')});
  report.checks.push('custom workspace persistence','English browsing preset',`${PRESET_THEME_IDS.length} theme/palette contrast combinations`,'resource library browsing and management');
  assert.deepEqual(errors,[]);await writeFile(path.join(output,(built?'built':'source')+'.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({built,checks:report.checks,contrasts:report.contrasts.length,errors}));
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

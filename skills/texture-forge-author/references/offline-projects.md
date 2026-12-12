@@ -21,7 +21,7 @@ node scripts/texforge.mjs project check /work/energy.zip --times 0,0.5,1,1.5,2 -
 
 ## 创作文件
 
-示例 [example.project.json](example.project.json) 使用相邻生成器与 SVG。顶层结构：
+示例 [example.project.json](example.project.json) 使用相邻生成器与 SVG。下方简化配方只需同目录中的 [example.generator.json](example.generator.json)。
 
 ```json
 {
@@ -29,7 +29,7 @@ node scripts/texforge.mjs project check /work/energy.zip --times 0,0.5,1,1.5,2 -
   "name": "My editable effect",
   "canvas": {"ratio": 1.5},
   "output": {"seconds": 2, "exportSeconds": 2, "width": 768, "height": 512},
-  "resources": [{"id": "glow", "file": "glow.generator.json"}],
+  "resources": [{"id": "glow", "file": "example.generator.json"}],
   "operations": [
     {"op": "add-node", "id": "effect", "kind": "group", "name": "Effect"},
     {"op": "add-node", "id": "ring", "parent": "effect", "graphic": "glow", "parameters": {"radius": 0.65}, "values": {"color": {"mode": "preserve"}}},
@@ -58,6 +58,16 @@ node scripts/texforge.mjs project check /work/energy.zip --times 0,0.5,1,1.5,2 -
 - `add-component`：`id/parent/resource/name/values/index` 将导入的组合或整个作品作为可编辑子树实例化，重新生成后代 ID，不烘焙成图片。
 
 每条操作之后都经过同一编辑器模型校验；引擎对范围、缺省值、格式和离散类型所作的调整会写入报告的 `normalizations`（操作序号、字段、请求值与存储值）。检查它，不能声称被截断或归一化的数据原样保留。生成或打包时实际编译所有依赖，包括隐藏图形和密度图，并采样作品开始与中点；视觉是否合适仍需查看 `project check` 图片。
+
+## 动画模板与项目元数据
+
+查看 `schema` 结果中的 `nativeActions.animationTemplates`。操作 `{"op":"animation-template","node":"ring","template":"shock"}` 作用于非根节点，启用动画并替换同路径轨道，保留无关轨道。`charge`、`impact`、`afterglow` 按基础不透明度写入蓄力、闪击或余辉包络，`shock` 还从零展开到基础宽高。要保留原轨道的部分关键帧，先读回，再用 `edit-keys` 或 `set-track`。模板不会添加节奏标记。
+
+在网页上通过“特效动画工作区”编辑节奏，在普通组合的“设置参数联动”里绑定后代属性。也可用下方 `unpack` 读出原生文档，编辑 `project.root` 树再 `pack`。两类元数据都没有独立配方操作。不要假定 `patch-node` 能给新节点增加这些可选字段。
+
+- 节点的 `markers` 例为 `[{"beat":"charge","at":0},{"beat":"burst","at":0.1},{"beat":"impact","at":0.25},{"beat":"decay","at":0.7}]`。每种节奏最多一个，`at` 是该作用域内的 0～1 进度。标记提供定位点，改动它不会移动关键帧。
+- 在完整示例 [example.project.json](example.project.json) 的 `badge` 组合上设置 `groupControls` 为 `[{"kind":"value","name":"Intensity","targets":[{"id":"ring","key":"opacity","from":0,"to":1},{"id":"lightning","key":"opacity","from":0.25,"to":1}]}]`。目标取实际后代 ID，每项联动中每个目标只能出现一次。数值联动指定有效字段与范围，图形数值参数用 `variable:变量名`。`point` 和 `color` 的目标只需 `id`。画布根不保留组联动。
+- 联动记录编辑关系，操作控件才会写入子节点属性或轨道。重命名节点 ID 时同步更新目标。打包后用 `project inspect` 检查 `nodes[].base.markers`、`nodes[].base.groupControls` 及目标轨道，无效或失效的绑定可能在规范化时被移除。详见[交付检查](project-tools.md)。
 
 ## 继续修改与双向交接
 

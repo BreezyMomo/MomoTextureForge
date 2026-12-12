@@ -1,6 +1,6 @@
 import {BY_ID} from './catalog.js';
-import {graphicCategory,graphicCategoryGroups,graphicCategorySearchText} from './graphic-categories.js';
-import {graphicSearchText} from './graphic-name.js';
+import {graphicCategory,graphicCategoryGroups} from './graphic-categories.js';
+import {rankedMatches,matchesPurpose,GRAPHIC_PURPOSES} from './graphic-discovery.js';
 import {uiText,uiFormat} from './ui-language.js';
 import {effectsUseTime} from './post-effect-specs.js';
 
@@ -13,10 +13,10 @@ export function graphicIsAnimated(entry,{usesTime=id=>BY_ID.get(id)?.usesTime}={
  }
  return !!animated(entry.root);
 }
-export function filterGraphicList(entries,{mode='all',favorites=new Set(),recent=[],categories=[],query=''}={}){
- const groups=new Set(categories),search=query.trim().toLowerCase(),byId=new Map(entries.map(entry=>['preset:'+entry.id,entry]));
+export function filterGraphicList(entries,{mode='all',favorites=new Set(),recent=[],categories=[],query='',purpose=''}={}){
+ const groups=new Set(categories),byId=new Map(entries.map(entry=>['preset:'+entry.id,entry]));
  const candidates=mode==='recent'?[...new Set(recent)].map(id=>byId.get(id)).filter(Boolean):entries;
- return candidates.filter(entry=>(mode!=='favorites'||favorites.has(entry.id))&&(mode!=='animated'||graphicIsAnimated(entry))&&(!groups.size||groups.has(graphicCategory(entry)))&&(graphicSearchText(entry)+' '+graphicCategorySearchText(entry)).includes(search));
+ return rankedMatches(candidates.filter(entry=>(mode!=='favorites'||favorites.has(entry.id))&&(mode!=='animated'||graphicIsAnimated(entry))&&(!groups.size||groups.has(graphicCategory(entry)))&&matchesPurpose(entry,purpose)),query);
 }
 
 function toggleGroup(host,onChange){
@@ -44,6 +44,9 @@ function toggleGroup(host,onChange){
 
 export function createGraphicListFilters(modeHost,categoryHost,onChange){
  const categories=toggleGroup(categoryHost,onChange),buttons=new Map();let mode='all';
+ const purpose=document.createElement('select');purpose.id='library-purpose';purpose.onchange=onChange;
+ for(const id of ['',...GRAPHIC_PURPOSES]){const option=document.createElement('option');option.value=id;purpose.append(option);}
+ categoryHost.before(purpose);
  function updateModes(count){
   for(const [value,key]of [['all','library.all'],['favorites','library.favorites'],['recent','library.recent'],['animated','library.animated']]){
    let button=buttons.get(value);
@@ -53,12 +56,14 @@ export function createGraphicListFilters(modeHost,categoryHost,onChange){
  }
  return {
   get mode(){return mode;},
-  snapshot:()=>({mode,categories:[...categories.selected]}),
-  configure(value){mode=value.mode;categories.selected.clear();for(const key of value.categories)categories.selected.add(key);},
+  snapshot:()=>({mode,categories:[...categories.selected],...(purpose.value?{purpose:purpose.value}:{})}),
+  configure(value){mode=value.mode;purpose.value=GRAPHIC_PURPOSES.includes(value.purpose)?value.purpose:'';categories.selected.clear();for(const key of value.categories)categories.selected.add(key);},
   update(entries,{favorites=new Set()}={}){
+   purpose.setAttribute('aria-label',uiText('libraryReview.purpose'));
+   for(const option of purpose.options)option.textContent=uiText('libraryReview.'+(option.value||'purpose'));
    updateModes(entries.filter(entry=>favorites.has(entry.id)).length);
    categories.update(graphicCategoryGroups(entries).map(group=>({value:group.key,label:group.title})));
   },
-  filter(entries,query,context={}){return filterGraphicList(entries,{...context,mode,categories:categories.selected,query});}
+  filter(entries,query,context={}){return filterGraphicList(entries,{...context,mode,categories:categories.selected,query,purpose:purpose.value});}
  };
 }

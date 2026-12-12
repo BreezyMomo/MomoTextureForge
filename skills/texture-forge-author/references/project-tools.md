@@ -37,6 +37,13 @@ node scripts/texforge.mjs project check /work/effect.zip --times 0,0.5,1,2 --cha
 
 需要新的噪声、渐变或轮廓时，使用同一Skill的公式/生成器 `validate/render/check` 工具制作并看图验证；已有作品的提取与新纹理创作是两条可组合的工具路径。结构检查不等于GPU编译或视觉验收。失败时读取新报告，不使用旧图片冒充成功结果。JSON项目仅适合已具备全部内置依赖的情况；自定义图形与图片必须提供项目ZIP。
 
+## 确认动画和图集交付
+
+1. 读 `output.seconds`（动画周期）、`exportSeconds`（录制时长）、`fps`、`columns`、`loopExport`。帧数约为时长乘帧率向上取整，`loopExport:false` 另含结束帧。图集按行从左上排，实际列数不超过帧数，末尾空格不参与播放。单图集最长边 8192，总像素最多 16,777,216。序列最多 10,000 帧，全部有效帧最多 33,554,432 像素。
+2. 从 `nodes[].base.markers` 选关键时刻。画布标记的 `at` 乘周期得到首轮秒数，子节点要考虑父级和本地时序。`groupControls` 记录联动关系，游戏读实际子节点属性和轨道。用 `project check` 看起点、峰值、末帧及相邻帧。多周期导出会回绕节点进度，公式秒数持续累积，离线按秒采样不会自动模拟整段导出。
+3. CLI 提供参考图与工程交接。交付原生序列或图集可在网页“导出…”完成，或用已连接的 [MCP 导出作业](live-editor.md)。网页可预检帧数、空格和未压缩显存估算，检查 RGBA 各通道、首尾热力图、跨缝慢放、横纵接缝和异常帧候选图层。检查使用编码前的缩略帧，刻意爆闪也可能触发提示。
+4. 需要切帧数据时在网页另存 `momo.texture-atlas/v1` JSON。按 `frames`、`fps` 和 `atlases[]` 对应尺寸切片，索引从 0 到 `lastIndex`。项目 ZIP 单独保留。Unity 导入建议需在目标材质上复核，尤其是色彩空间、透明边、混合和末帧播放。网页特效测试中的场景图、粒子和曝光等只用于预览。
+
 ## 统一手绘接入
 
 阅读[统一 RGBA 手绘后处理](handdrawn-postprocess.md)，先查 inputAdapters/unsupportedParameters，再使用 --shader-mode postprocess。图片、RT、审核过的生成器共用自动轮廓和填充核心；轻量与冻结出口退役，旧调用仅提示迁移。无后处理的图形仍可用独立解析 realtime 导出。

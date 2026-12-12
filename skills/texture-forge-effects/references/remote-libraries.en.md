@@ -23,7 +23,7 @@ Download writes to the bound directory, prompting for binding if needed. Switchi
 1. Select Manage in the sidebar Graphics library panel, then Manage resources → Remote libraries.
 2. Enter a name and direct `index.json` URL, such as `https://example.com/library/index.json` (format example only). Trailing slash appends the index. Repository homepages, ZIP links and `library.json` are not subscription indexes.
 3. After connection, close the dialog and filter by source. Multiple sources can be enabled, disabled, renamed, refreshed or removed.
-4. Resources appear directly in the sidebar and manager. Add to canvas reads the selected remote pack on demand without saving it to the library.
+4. Resources appear in the sidebar and manager. **＋ Add** inserts into the current editing session. **Add directly to canvas** in the manager inserts into the main canvas. Packs are read on demand. Hovering never downloads a remote pack, so a still thumbnail alone says little about animation support.
 5. Select Download for offline retention. Downloaded confirms persistence. Preview and export read temporarily. Editing remote resources saves independent resources, not server changes.
 
 Downloading adds and selects Local library in the source/version control, reading directly from the current folder. Remote and built-in choices remain selectable without another file copy. Opening a folder without the resource removes the local choice.
@@ -85,7 +85,7 @@ For first generation/missing manager, developers can use `build-remote-library.m
 | Symptom | Check |
 | --- | --- |
 | Failed to fetch | Direct index URL, network, HTTPS mixed content and CORS; opening a homepage does not prove cross-origin file access |
-| Refreshed index but old graphic | Which layer changed: index, cache, local original, list or instance? Use its explicit update |
+| Refreshed index but old graphic | Check the active source and version, download state in the current folder and existing canvas instances. Refreshing the index leaves placed nodes intact. |
 | Same-version conflict / SHA failure | Repacked/overwritten bytes or wrong index hash; obtain correct pack/new version, not edited IDs or disabled validation |
 | Missing manifest | Wrong project/Skill/image archive; export official resources |
 | Directory picker unavailable | Supported desktop Chrome/Edge and secure context; open the HTML/HTTPS manager outside restrictive embedded previews |

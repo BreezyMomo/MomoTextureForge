@@ -9,6 +9,7 @@ import {resolve,dirname} from 'node:path';
 import {chromium} from 'playwright';
 import {project,node,walk} from '../web/tree-model.js';
 import {treeSamples} from '../web/tree-samples.js';
+import {projectFromExample} from '../web/project-examples.js';
 import {markScreenshot,syncScreenshotCaptions} from './docs-annotations.mjs';
 import {GENERATOR_EXAMPLE} from '../web/generator-authoring.js';
 import {GRAPHIC_LIST_KEY} from '../web/persistent-graphic-list.js';
@@ -33,7 +34,8 @@ try{
  const context=await browser.newContext({viewport:{width:1600,height:1050},deviceScaleFactor:1,locale:language,colorScheme:'dark',reducedMotion:'reduce'});
  await context.addInitScript(code=>{localStorage.setItem('momo-texture-language:v1',JSON.stringify([code,code==='en'?'zh-CN':'en']));for(const key of ['momo-texture-forge:workspace-layouts:v1','momo-texture-tree:inspector-sections:v1','momo-texture-tree:inspector-module-order:v1','momo-texture-tree:node-shortcuts:v1'])localStorage.removeItem(key);},language);
  let page=await context.newPage();page.setDefaultTimeout(30000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const ready=async()=>{await page.locator('#render-status').waitFor();await page.waitForFunction(()=>{const s=document.querySelector('#render-status');return document.documentElement.dataset.ready==='true'&&s?.textContent.trim()&&!s.textContent.includes('加载')&&!s.textContent.includes('Loading');},null,{timeout:120000});};
+ // The compact workspace hides the status label, but its text still tracks the renderer.
+ const ready=async()=>{await page.waitForFunction(()=>{const s=document.querySelector('#render-status');return document.documentElement.dataset.ready==='true'&&s?.textContent.trim()&&!s.textContent.includes('加载')&&!s.textContent.includes('Loading');},null,{timeout:120000});};
  const load=async p=>{p=localizeFixture(p);console.log('loading '+p.name);await page.goto(url+'#tree='+Buffer.from(JSON.stringify(p)).toString('base64'));await page.reload();await ready();};
  const shot=async(name,locator=null,clip=null,keepPointer=false)=>{if(!keepPointer)await page.mouse.move(3,3);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));if(await page.locator('#preview-error').isVisible().catch(()=>false))throw Error(await page.locator('#preview-error').innerText());const dialog=page.locator('dialog[open],[data-slot=dialog-content][data-open]').last(),modal=page.locator('#global-panel > section');const target=locator??(await dialog.isVisible()?dialog:await modal.isVisible()?modal:null);const clear=await markScreenshot(page,name,clip??(target?await target.boundingBox():null),language);try{await (target??page).screenshot({path:resolve(output,name+'.png'),animations:'disabled',caret:'hide',...(clip?{clip}:{})});}finally{await clear();}captured.add(name);console.log('captured '+name);};
  const run=async(name,fn)=>{if(!only.size||only.has(name)){console.log('section '+name);await fn();}};
@@ -141,6 +143,71 @@ try{
   await d.getByRole('tab',{name:label('editor.formula'),exact:true}).click();await editorReady();await d.getByRole('textbox',{name:label('library.resourceName'),exact:true}).fill(inLanguage('自定义圆形','Custom circle'));await shot('formula-editor');await d.getByRole('button',{name:label('library.validatePreview'),exact:true}).scrollIntoViewIfNeeded();await shot('formula-validate');
   await d.getByRole('tab',{name:label('library.generator'),exact:true}).click();await editorReady();await d.getByRole('textbox',{name:label('generator.generatorJSON'),exact:true}).fill(JSON.stringify(language==='en'?{...GENERATOR_EXAMPLE,name:'Colored glow ring',category:'My graphics',description:'Shape, glow and compositing passes.',parameters:GENERATOR_EXAMPLE.parameters.map(p=>({...p,label:p.aliases.en,aliases:{en:p.aliases.en}}))}:GENERATOR_EXAMPLE,null,2));await d.getByRole('button',{name:label('library.validatePreview'),exact:true}).click();await editorReady();await d.getByRole('textbox',{name:label('generator.generatorJSON'),exact:true}).evaluate(e=>e.scrollTop=0);await d.getByRole('textbox',{name:label('generator.generatorJSON'),exact:true}).scrollIntoViewIfNeeded();await shot('generator-editor');await d.getByRole('button',{name:label('library.validatePreview'),exact:true}).scrollIntoViewIfNeeded();await shot('generator-validate');
   await d.getByRole('tab',{name:label('library.importFiles'),exact:true}).click();await shot('resource-import');await d.locator('header .graphics-close').click();
+ });
+ const loadEffectExample=async id=>{
+  const sample=treeSamples().find(s=>s.nameKey==='examples.'+id+'.name');
+  const p=localizeFixture(projectFromExample(sample));
+  await page.goto(url+'?example=1&preview-time='+sample.previewTime+'#tree='+Buffer.from(JSON.stringify(p)).toString('base64'));
+  await ready();
+ };
+ const openStudioExample=async id=>{
+  await loadEffectExample(id);
+  await page.locator('#workspace-layout-menu').click();
+  await page.getByText(label('studio.workspace'),{exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.studio-atlas[open]')&&!document.querySelector('.dock-motion'));
+ };
+ await run('vfx-workspace',async()=>{
+  await openStudioExample('frostCrystals');
+  await page.locator('.studio-units').selectOption('frames');
+  await page.getByRole('button',{name:label('studio.beat.impact'),exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('[data-animation-cursor]').value==='12');
+  const generate=page.getByRole('button',{name:label('studio.previewGrid'),exact:true});
+  await generate.click();
+  await page.waitForFunction(()=>!document.querySelector('.studio-grid-actions button').disabled&&!document.querySelector('.studio-atlas-grid').hidden,null,{timeout:120000});
+  await shot('vfx-workspace',page.locator('.tree-workspace'));
+ });
+ await run('shield-impact-point',async()=>{
+  await openStudioExample('holographicImpact');
+  await page.locator('#open-docked-timeline').click();
+  await page.setViewportSize({width:1600,height:815});
+  if(language==='en')await resizeColumn('nodes',365);
+  await page.locator('#node-tree .tree-node-name').first().click();
+  await page.locator('.studio-pin').waitFor();
+  await page.locator('.studio-control .studio-point').waitFor();
+  await shot('shield-impact-point',page.locator('.tree-workspace'));
+  await page.setViewportSize({width:1600,height:1050});
+ });
+ await run('effect-lab-particles',async()=>{
+  await page.setViewportSize({width:1800,height:845});
+  await loadEffectExample('frostCrystals');
+  await page.locator('#preview-mode').selectOption('effect');
+  await page.locator('[data-lab=mode]').selectOption('particles');
+  await page.locator('.effect-lab-open').click();
+  await page.locator('[data-lab=hdr]').check();
+  await page.waitForFunction(text=>document.querySelector('#render-status').textContent.includes(text),label('editor.effectPreview'));
+  const preview=await page.locator('.tree-preview').boundingBox(),settings=await page.locator('.effect-lab-settings').boundingBox();
+  const bar=await page.locator('.effect-lab-bar').boundingBox();
+  const x=Math.min(preview.x,settings.x),right=Math.max(preview.x+preview.width,settings.x+settings.width);
+  const y=Math.min(bar.y,settings.y),bottom=Math.max(preview.y+preview.height,settings.y+settings.height);
+  await shot('effect-lab-particles',null,{x,y,width:right-x,height:bottom-y});
+  await page.setViewportSize({width:1600,height:1050});
+ });
+ await run('export-loop-check',async()=>{
+  await page.setViewportSize({width:1600,height:1450});
+  const p=structuredClone(fire);
+  Object.assign(p.output,{width:128,height:128,seconds:1,exportSeconds:1,fps:16,frames:16,columns:4,loopExport:true});
+  await load(p);
+  await page.locator('#export-now').click();
+  await page.getByRole('combobox',{name:label('editor.exportFormat'),exact:true}).selectOption('atlas');
+  const check=page.locator('.review-inspection');
+  await check.getByRole('button',{name:label('exportReview.run')}).click();
+  await check.locator('.review-three canvas').first().waitFor();
+  await check.getByRole('button',{name:label('exportReview.locate')}).click();
+  await check.locator('.review-result>.review-actions:last-child>*').first().waitFor();
+  await check.scrollIntoViewIfNeeded();
+  await shot('export-loop-check',check);
+  await page.locator('#close-global').click();
+  await page.setViewportSize({width:1600,height:1050});
  });
  await run('animation',async()=>{
   await page.setViewportSize({width:1600,height:1350});await load(animated);await page.getByRole('button',{name:label('editor.select')+demoName('呼吸星形'),exact:true}).click();await page.getByRole('button',{name:label('inspector.transformLayout'),exact:true}).click();await page.locator('#workspace-layout-menu').click();await page.getByRole('button',{name:label('layout.animationLayout'),exact:true}).click();

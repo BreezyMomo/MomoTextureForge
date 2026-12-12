@@ -17,7 +17,7 @@
 
 ## Workflow
 
-1. Open Graphics library, search names/aliases/categories and filter formula/image/composition resources. Add to graphics list for reuse or add directly to canvas for an independent instance.
+1. In the sidebar library, search names, aliases and categories. Filter by use, animation or favorites. Hover over animated thumbnails to preview motion. Example results open independent copies. Recover the previous canvas in **File → Recent drafts**.
 2. The sidebar and manager show the same resources. + Add creates a canvas instance; thumbnails open trial editing.
 3. Create resource → Formula provides GLSL expression/body, up to 16 parameter bindings, ranges, steps, defaults and live preview. `time` is in seconds; detected use enables built-in motion. Compilation errors retain the previous successful image and block saving.
 4. Create resource → Image supports PNG/JPG/WebP/SVG, with original-color/luminance/alpha modes. Bitmaps allow 16 MB and a 4096-pixel longest side; bytes are self-contained in packs.
@@ -64,7 +64,7 @@ The old 256-item count limits for reusable lists, pack dependencies and imported
 
 Bindings use scoped GLSL declarations without replacing source locals. Usage detection recognizes native vector-slot reads, parameter groups passed to helpers and preserved vector-output parameters. Unexposed defaults remain intact. Source and expression/body type are saved independently for reopening.
 
-Export selected resources includes built-in/custom items. Select all current results after search/filtering, or clear filters to select everything. Already-added entries can still be exported; adding skips duplicates. Empty selections produce guidance, not empty packs. Each resource has a complete inner ZIP; outer `library.json` indexes `resources/`. Built-in exports retain stable IDs/content.
+**Export resources** includes selected built-in and custom items. Select all current results after search/filtering, or clear filters to select everything. Empty selections produce guidance, not empty packs. Each resource has a complete inner ZIP; outer `library.json` indexes `resources/`. Built-in exports retain stable IDs/content.
 
 ## Image background removal
 
@@ -82,7 +82,7 @@ Off by default. It finds the bounds of all positive-alpha pixels after backgroun
 
 ## External AI authoring
 
-The app does not invoke an AI service. Download Authoring Skill from Help and provide it to an external AI with your goal/reference. It guides route selection among formula, generator, SVG and bitmap, optional image cleanup, creation, validation and import. Without suitable tools or when formulas are unsuitable, it gives image-specific editor/Photoshop steps. Follow-up screenshots/errors support iteration.
+The app does not invoke an AI service. Install the Authoring Skill from **AI tools** and give the AI your goal or reference image. It guides route selection among formula, generator, SVG and bitmap, optional image cleanup, creation, validation and import. Without suitable tools or when formulas are unsuitable, it gives image-specific editor/Photoshop steps. Follow-up screenshots/errors support iteration.
 
 Import JSON/official ZIPs via Create resource → Import files; use Image for bitmaps/SVG. Select batch entries before importing. Import first opens a draft: structural errors retain current content, GLSL failures retain the last preview and block saving. Save explicitly after checking. Copy repair information passes diagnostics/source to the AI.
 
@@ -90,7 +90,7 @@ Repair information contains current formula, parameter definitions, helpers, lat
 
 The schema is `momo.graphic-authoring/v1`; see [authoring specification](skills/texture-forge-author/references/authoring-guide.en.md) and [example](skills/texture-forge-author/references/example.graphic.json). It carries scalar formulas, not native vector/special seamless implementations. Images use their own importer. Built-in scalar exports use local adapters to preserve slots/hidden defaults; authors do not manage IDs or slots.
 
-The portable kit includes a Skill entry, specifications, examples and CLI. Sources are under `skills/texture-forge-author`. In a source checkout, `node authoring-tool.mjs validate path/to/graphic.graphic.json` distinguishes structural checks from unexecuted GPU/visual checks. `node authoring-tool.mjs build-kit` regenerates shared text from `web/ai-authoring.js`; tests check consistency.
+Open **AI tools** and choose **Download ZIP** for the Authoring Skill to get the bilingual entry, specifications, examples and portable CLI. Choose the Effects Skill for instructions. See [AI collaboration and help](docs/10-ai-and-help.en.md). In a source checkout, `node authoring-tool.mjs validate path/to/graphic.graphic.json` distinguishes structural checks from unexecuted GPU/visual checks. Maintain hand-written instructions for both Skills under `skills/`. Run `node build-authoring-kit.mjs` to update the editor and downloads.
 
 See [AI authoring CLI](AI_AUTHORING_CLI.en.md) for actual render/check operations without AI browser automation.
 
@@ -122,8 +122,8 @@ Color processing offers unchanged, tint and replace color, with original-image e
 
 ### Effects guidance Skill
 
-Download Effects Skill provides `texture-forge-effects`, Markdown-only with no install dependencies. It explains operations rather than controlling the user's editor. It covers resource scopes/saving, canvas, regions/UV/arrangement, repetition, color/blending/masks/contours, timing, images, export, recipes and troubleshooting. Arrangement ranges are generated from current definitions; actual graphics capabilities come from an exported dynamic catalog, not a bundled fixed list.
+Use **AI tools** to install the Effects Skill or download its ZIP. [texture-forge-effects](skills/texture-forge-effects/SKILL.en.md) contains only Markdown and needs no runtime. It guides users through finding resources, arranging nodes, linking layers with group controls, checking timing, testing particles and trails, diagnosing seams and reviewing atlas budgets. Available graphics come from the catalog the user exports.
 
-Maintain sources under `skills/texture-forge-effects`; `node build-effects-kit.mjs` regenerates ranges, embedded files and ZIP. Authoring/offline builds regenerate both kits too. Update guidance when controls/behavior change; generated ranges use current definitions. Both kits include Chinese and English Markdown editions.
+Maintain both languages in `skills/texture-forge-effects/`. In-app help shares the corresponding chapters. When controls or behavior change, update both editions and run `node build-authoring-kit.mjs` to rebuild both packages and arrangement tables.
 
 Built-in resources appear directly in both library views. Creating or opening canvases does not change the library.

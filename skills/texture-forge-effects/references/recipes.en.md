@@ -8,11 +8,23 @@ These are suggested starting points, not renders verified against the user's can
 
 ## Start from complete abilities and layered light presets
 
-Inspect the current **Examples** cards first. Examples are an entry point, not an assumed fixed catalog in every user's installation. **Edit on canvas** opens an independent project rather than merging into the current canvas. Ability layers typically separate the main body, contact highlight/core, expanding rings and residual particles/smoke. Select, hide or recolor layers to understand their roles before changing parameters.
+Open **Examples → Example category → VFX**, then **Edit on canvas** for an independent project. Toggle layers to identify the body, core, expanding rings, particles or smoke. Use example names only to find examples. Base recommendations for library resources on the actual catalog.
 
-One-shots appear from transparency and fade out. Use the card's duration, disable loop export and inspect start, burst and end. Graphic time, opacity, size and layout radius may have absolute tracks that overwrite base edits; record changes to tracks or adjust the outer timing. To reuse a component, save its outer effect group to the graphics list, insert it in the target canvas and check local progress, outer timing and final transparency. Project files retain editable structure; exported PNGs do not.
+### Inspect a frost burst
 
-Inspect background/middle/foreground curtain bands separately, then the membrane, strands and dust. Curtain mode can expose band foot position, height and vertical ray density. Do not invent this mode for older versions; check current controls/catalog. Independent time curves can move nonperiodic noise smoothly back and forth to close a loop. Loop export alone does not ensure continuity. Check each layer's endpoint values and direction before changing colors/opacity.
+1. Open **Frost nova · Crystal shards**. It starts at Impact, 25% progress. Open **Timeline → Timing** in canvas scope and select Frames. Click Charge, Burst, Impact and Decay to visit positions 0, 4, 12 and 32 counting from zero. Observe how the rings, core, shards and snow are staggered.
+2. Select the flying crystal group with 13 shards and inspect count and radius under Transform / Layout. Record changes to keyed properties. Absolute tracks can override base edits. Restart from playback settings to check transparent endpoints and decay.
+3. Keep 1.6 seconds, 30 FPS and 512 × 512 frames. Clear **Omit export endpoint frame**. The 49 frames fill a 7 × 7 atlas of 3584 × 3584 pixels. The separate **Frost nova** example starts at 8 columns × 7 rows, leaving 7 empty cells. Compare the suggested packing. Disable GIF repeat separately for a one-shot GIF.
+
+### Move a shield impact
+
+Open **Holographic shield impact**, select the outer group and drag the impact point under **Shape → Group controls**. The highlight and expanding wave move together while the honeycomb and its mask stay fixed. To drag on the 2D canvas, enable **View → Node bounds**. Inspect placement near 30%, then play all 1.4 seconds. See [controls and timing](animation-export.en.md).
+
+To reuse the effect, select the outer group, enter **Solo preview** and choose **Save as resource**. Add it from the library on the destination canvas. Check local time, canvas cycle and ending opacity. Save a separate project ZIP to preserve canvas-scope markers and export settings.
+
+### Light curtains and environment loops
+
+Inspect background/middle/foreground curtain bands separately, then the membrane, strands and dust. Curtain mode can expose band foot position, height and vertical ray density. Do not invent this mode for older versions; check current controls/catalog. Independent time curves can move nonperiodic noise smoothly back and forth to close a loop. Run **Check loop and tiling** even when omitting the endpoint. Check each layer's endpoint values and direction before changing colors/opacity.
 
 ## Replaceable-unit dot arrays
 
@@ -22,7 +34,7 @@ When available, open the replaceable array example and select its outer group. R
 
 Use parameters provided by the current catalog. Frequency sets radial cycles, base radius clears the center, ring width is a fraction of a cycle, speed sign determines outward/inward flow and phase staggers layers. Flat/sine/noise modes may be available; flat mode ignores distortion. Integer angular wave counts close the sine around the circle. Zero ring width can preserve a legacy rising profile rather than hiding the graphic. After changing speed, check that speed multiplied by the graphic-time span is an integer number of cycles, along with all other layer motion.
 
-Keep core and halo in separate nodes for independent range, color and opacity. Increasing one layer's brightness should not be the only way to enlarge its halo. Save the complete group as a component, retaining transparency and node-bound effects.
+Keep core and halo in separate nodes for independent range, color and opacity. In 2D, **Set A**, adjust the halo, then compare A and B to check the core silhouette. For delivered glow, keep it in the nodes or effect stack. Reused groups take the destination canvas background.
 
 ## Mixed flower scatter without crowding
 
@@ -41,11 +53,11 @@ Change canvas aspect while retaining instance design aspect. The region expands 
 
 ## Breathing halo
 
-1. Add a suitable ring graphic. For compatible controls, radius 0.62 and inner diameter 0.5 form a ring, with zero feather for crisp edges.
+1. Find a compatible circle in the sidebar and click **＋ Add**. Try radius 0.62 and inner diameter 0.5 with zero feather if those controls are available.
 2. Use Shape → Node colors → Custom coloring and Solid fill.
 3. Set alpha 0.35 at progress 0, record 1 at 0.5 and 0.35 at 1, with smooth interpolation. Stop recording and play.
 4. Duplicate for softer outside light with reduced alpha/extra feather, keeping the hole open. Choose additive only for the intended brightness.
-5. Export 3 seconds at 24 FPS. These alpha endpoints match; added time-based motion still needs checking.
+5. Set cycle and export duration to 3 seconds, choose 24 FPS and omit the endpoint for 72 frames. Review the seam, including any additional time-based motion.
 
 ## Circular markers and multiple rings
 
@@ -68,11 +80,18 @@ Use a dot/small shape with Path arrangement. Edit Bézier controls, begin with e
 
 Enable Seamless repeat and Tile preview. Start with Automatic, then try generic edge blending where appropriate. Inspect all edges/corners, especially after rotation or parent clipping. Export one texture, not the tiled inspection grid. Seamless spatial output does not establish temporal continuity.
 
+## Turn preview observations into authored effects
+
+- For a blurry icon, check the whole work at 32 px in 2D, then test device pixels under **Effect preview → Single sprite → Target size**. Compare alpha and additive blending over a local scene before changing the authored color, contour or delivery resolution.
+- For particles or a curved trail in the exported image, compare size, spin and direction in the tests first. Build the motion using arrangements, paths and keys. Dissolve tests affect a swatch. To burn away actual content, add **Dissolve / burn** under **Composite → Post-processing** on the layer or outer group. See [Arrangement and compositing](layout-compositing.en.md).
+
 ## Troubleshooting order
 
 | Symptom | Check first |
 | --- | --- |
-| Missing graphic | Search/load the library; the shape dropdown is not the whole catalog. Use current names/catalog |
+| Missing graphic | Clear search, categories and uses, then choose All. Distinguish examples from graphics. Check the [current catalog](ai-context.en.md) for exact names. |
+| Previous canvas missing after opening an example | Check **File → Recent drafts** by timestamp, browser, site and tab. Back up important projects as ZIPs. |
+| Cannot drag linked properties | Check active tracks, timing links during recording and Node bounds in 2D. Use the inspector for multiple instances or nested targets. |
 | Parameter does nothing | Correct node/scope, trial versus default, actual formula usage, or old retained error preview |
 | Animation value jumps back | Ordinary mode is track-controlled; Record edits keys and Base values edits underlying state |
 | Motion without keys | Built-in time or UV scrolling |
@@ -90,5 +109,7 @@ Enable Seamless repeat and Tile preview. Start with Automatic, then try generic 
 | Missing ZIP manifest | Extract ordinary JSON collections; Skill ZIP is not a resource; use official export, not empty manifests |
 | Jagged SVG | Source resolution, threshold, denoise/smoothing; oversampling cannot restore missing detail |
 | Huge/slow SVG | Reduce detail/sampling/nodes/instances or keep an adequate bitmap |
-| Export differs | Full canvas, actual channel/time, view-only guides/solo/zoom ignored; try a small single-frame export |
-| Loop jumps | Endpoint omission does not close time/UV/keys; compare endpoints and revise motion |
+| Export differs | Switch to B, exit solo and check output channel, canvas background and sample time. Local scenes, simulated bloom and test particles are view-only. |
+| Atlas exceeds budget or flashes blank at the end | Review packing, then reduce frame size or count. Use the metadata frame count to skip empty cells. |
+| Packed image looks transparent | Inspect current frame channels, including RGB ignoring alpha. Set A to constant 1 only when a fully opaque mask pack is intended. |
+| Loop jumps | Run Check loop and tiling. Compare last-to-first, neighboring frames and the exact endpoint. Replay slowly, locate layers and inspect time, UV and keys. |

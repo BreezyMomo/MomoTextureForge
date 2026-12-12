@@ -20,6 +20,29 @@ try{
    try{change('特效预览背景','custom');change('特效预览背景色','#204060','input');preview.update(source);const normal=center('alpha'),add=center('add');change('预览亮度','0','input');const zeroAlpha=center('alpha'),zeroAdd=center('add');change('特效预览背景','compare');const count=host.querySelectorAll('canvas').length;return {normal,add,zeroAlpha,zeroAdd,count,portrait:preview.sampleSize(.5),wide:preview.sampleSize(2),quick:preview.sampleSize(1,true)};}finally{preview.destroy();host.remove();controls.remove();}
   });
   for(const [key,expected]of Object.entries({normal:[116,82,73,255],add:[132,114,121,255],zeroAlpha:[16,32,48,255],zeroAdd:[32,64,96,255]}))assert.ok(pixels[key].every((v,i)=>Math.abs(v-expected[i])<=2),key+': '+pixels[key]);assert.equal(pixels.count,4);assert.deepEqual(pixels.portrait,{width:256,height:512});assert.deepEqual(pixels.wide,{width:512,height:256});assert.deepEqual(pixels.quick,{width:256,height:256});
+  const local=await page.evaluate(async()=>{
+   const {createEffectPreview}=await import('./effect-preview.js');
+   const host=document.createElement('div'),controls=document.createElement('div');
+   host.style.cssText='width:640px;height:400px;display:flex';document.body.append(host,controls);
+   const preview=createEffectPreview(host,{controls}),source=document.createElement('canvas');
+   source.width=source.height=64;
+   const ctx=source.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,64,64);
+   try{
+    preview.configure({target:32,blend:'alpha'});preview.update(source);
+    const c=host.querySelector('canvas'),bytes=c.getContext('2d').getImageData(0,Math.floor(c.height/2),c.width,1).data;
+    const width=bytes.filter((value,i)=>i%4===0&&value===255).length;
+    const expected=preview.capture(128)[0].data;
+    ctx.fillStyle='#fc1261';ctx.fillRect(0,0,64,64);
+    const input=controls.querySelector('input[type=file]'),dt=new DataTransfer();
+    dt.items.add(new File([await new Promise(done=>source.toBlob(done))],'scene.png',{type:'image/png'}));
+    const bg=controls.querySelector('[data-lab=background]');bg.value='scene';bg.dispatchEvent(new Event('change'));
+    input.files=dt.files;await input.onchange();
+    const thumb=()=>Array.from(host.querySelector('canvas').getContext('2d').getImageData(0,0,1,1).data);
+    const visible=thumb(),frame=preview.capture(128)[0],restored=thumb();
+    return {width,size:preview.sampleSize(.5),visible,restored,private:frame.data===expected&&frame.background==='dark'};
+   }finally{preview.destroy();host.remove();controls.remove();}
+  });
+  assert.equal(local.width,32);assert.deepEqual(local.size,{width:16,height:32});assert.deepEqual(local.visible,[252,18,97,255]);assert.deepEqual(local.restored,local.visible);assert.ok(local.private);
  }
  const p=project(),n=node('shape','Circle');n.color={mode:'own',fill:'solid',low:'#e8a04d',high:'#e8a04d'};n.tracks.opacity={mode:'absolute',ease:'linear',keys:[[0,.25],[1,.85]]};p.root.children=[n];p.output.alpha=false;p.output.background='#ff00ff';p.output.width=p.output.height=64;
  await page.goto(origin+'/#tree='+Buffer.from(JSON.stringify(p)).toString('base64'));await page.reload();await page.locator('#open-graphics-library').waitFor();await page.locator('#project-name').fill('特效预览隔离测试');await page.locator('#project-name').press('Tab');
@@ -35,6 +58,29 @@ try{
  const exportedAfter=await png('after');assert.deepEqual(exportedAfter,exportedBefore);assert.equal(await saved(),before);
  await page.locator('#preview-mode').selectOption('canvas');await frame();assert.equal(await page.locator('#tree-preview-surface').isVisible(),true);await page.locator('#preview-mode').selectOption('material');await page.waitForFunction(()=>document.querySelector('#render-status').textContent.includes('材质采样'));assert.equal(await page.locator('#material-preview').isVisible(),true);
  await page.locator('#preview-mode').selectOption('effect');assert.equal(await page.getByRole('combobox',{name:'特效预览背景',exact:true}).inputValue(),'compare');await page.getByRole('button',{name:'复位特效预览',exact:true}).click();assert.equal(await page.locator('#effect-preview canvas').count(),2);assert.equal(await saved(),before);
+ const lab=key=>page.locator('[data-lab="'+key+'"]');
+ await lab('target').selectOption('64');await frame();
+ assert.match(await page.locator('#render-status').innerText(),/64×64/);
+ await lab('target').selectOption('0');await lab('mode').selectOption('overlap');
+ await page.locator('.effect-lab-open').click();
+ await lab('delay').fill('0.15');await frame();const overlap=await effectPixels();
+ await lab('mode').selectOption('particles');await frame();const particle=await effectPixels();assert.notEqual(particle,overlap);
+ await page.locator('#tree-time').fill('0.4');await frame();assert.notEqual(await effectPixels(),particle);
+ await lab('mode').selectOption('trail');await frame();const trail=await effectPixels();
+ await lab('bend').fill('-145');await frame();assert.notEqual(await effectPixels(),trail);
+ await lab('mode').selectOption('dissolve');await lab('follow').uncheck();
+ await lab('cutoff').fill('0.02');await frame();const mask=await effectPixels();
+ await lab('cutoff').fill('1');await frame();assert.notEqual(await effectPixels(),mask);
+ await lab('mode').selectOption('single');await frame();const plain=await effectPixels();
+ await lab('hdr').check();await lab('exposure').fill('2');await frame();assert.notEqual(await effectPixels(),plain);
+ await page.keyboard.press('Escape');assert.equal(await page.locator('.effect-lab-settings').isVisible(),false);
+ await page.locator('#tree-time').fill('0');await frame();
+ await lab('background').selectOption('scene');
+ await page.locator('.effect-lab-scene input').setInputFiles({name:'scene.png',mimeType:'image/png',buffer:await readFile('test-results/effect-preview/before'+(standalone?'-standalone':'')+'.png')});
+ await page.getByRole('button',{name:'移除场景图'}).waitFor();
+ assert.deepEqual(await png('lab'),exportedBefore);assert.equal(await saved(),before);
+ await page.getByRole('button',{name:'复位特效预览',exact:true}).click();await frame();
+ assert.equal(await lab('mode').inputValue(),'single');assert.equal(await lab('hdr').isChecked(),false);
  await page.setViewportSize({width:1280,height:900});await frame();assert.ok(await page.locator('#effect-preview canvas').first().evaluate(c=>c.width>0&&c.height>0));await page.screenshot({path:'test-results/effect-preview/editor'+(standalone?'-standalone':'')+'.png'});
  assert.deepEqual(errors,[]);console.log({standalone,blendPixels:true,sharedFrame:true,animated:true,viewOnly:true,pngUnchanged:true,modeSwitching:true,resize:true,errors});
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

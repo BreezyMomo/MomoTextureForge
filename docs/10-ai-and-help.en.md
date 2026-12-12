@@ -31,6 +31,16 @@ File installation, Skill loading, service startup, page connection and client co
 
 To update, select the same directory again: unchanged files are skipped and changed files are backed up before replacement. Reload the Skill as required by the client. New tool definitions require restarting the updated MCP service and refreshing the client's tool list; refreshing the editor requires reconnecting that page. See [Installation and updates](../skills/texture-forge-author/references/installation.en.md).
 
+### Choose a Skill for your task
+
+| Goal | Prompt to try |
+| --- | --- |
+| Follow a tutorial | Use [texture-forge-effects](../skills/texture-forge-effects/SKILL.en.md) to walk me through [Crystal shards](13-effect-presets.en.md#complete-ability-effects). Compare two shard counts at frame 12 and check for blown highlights in the particle test. Give instructions only. |
+| Edit a project ZIP | Use [texture-forge-author](../skills/texture-forge-author/SKILL.en.md) to inspect my attached project. Set the flying crystal count to 20, keeping the duration and endpoint rule. Compare Impact and Decay before and after, then save a separate editable project ZIP. |
+| Review a connected canvas | Use texture-forge-author to confirm the connected shield project. Check whether the highlight and ripple share a center. Show renders and recommendations first. Leave the canvas unchanged. |
+
+The Effects Skill can explain controls without a connection. For recommendations based on your library, supply the catalog described below. MCP previews exclude local scene backgrounds, so attach a screenshot you can share if you want feedback on that blend. Atlas metadata JSON describes packing and sampling. Provide the project file for further edits.
+
 ## 2. Give the AI your current graphics catalog
 
 ![Export an AI graphics catalog](images/en/ai-catalog.png)
@@ -64,7 +74,7 @@ The Authoring Skill bundles offline node-authoring tools. After initial runtime 
 
 ## 5. Give AI direct access to the current web work
 
-The editor page, local MCP service and AI client are separate components. Both the page and client connect to the same service, which forwards structured requests to the page. Static websites and offline HTML can run the editor; a browser does not thereby become an MCP server listening on a local port. The Authoring Skill includes the service tools and AI starts them; the Effects Skill has no server.
+The editor page, local MCP service and AI client are separate components. Both the page and client connect to the same service, which forwards structured requests to the page. To connect, use the official GitHub Pages site or a local HTTP(S) server. Double-clicking offline HTML opens a `file:` page that the service rejects by default. You can still edit offline and exchange a project ZIP. The AI starts the service bundled with the Authoring Skill. The Effects Skill provides guidance only.
 
 AI calls `forge_pages` to identify the intended work by name and page ID, then `forge_capture({pageId})` to pin its complete main canvas and read nodes, effects, tracks, sources and images or render previews. Capture again after edits; one snapshotId always retains one version. For requested creation/editing, AI queries forge_schema / forge_catalog and submits a recipe with forge_edit. Changes support undo; stale revisions are rejected. Capture and render again after editing. Preserve existing work by default; create mode requires a request for a new work. Closing the panel keeps it active; **Disconnect this page** revokes only that page. Refreshing or closing requires enabling again. Component trials require explicit component context; those snapshots cannot authorize main-canvas writes.
 

@@ -1,11 +1,15 @@
-import {treeSamples} from './tree-samples.js';
+import {treeSamples,exampleOutput} from './tree-samples.js';
 import {project,cloneNode} from './tree-model.js';
 import {projectDependencyIds} from './project-dependencies.js';
 
 export function exampleCatalog(){return treeSamples().map(({nameKey,name,description,category,tags,previewTime})=>({id:nameKey,name,descriptionKey:description,category,tags,previewTime:previewTime??.3}));}
 export function exampleProject(id){
  const sample=treeSamples().find(s=>s.nameKey===id);if(!sample)throw Error('Unknown example ID');
- const p=project();p.name=sample.name;p.root.children=[cloneNode(sample.root)];Object.assign(p.output,sample.output);
+ return projectFromExample(sample);
+}
+export function projectFromExample(sample){
+ const p=project();p.name=sample.name;p.root.children=[cloneNode(sample.root)];p.output=exampleOutput(sample.output,p.output);
+ if(sample.markers?.length)p.root.markers=structuredClone(sample.markers);
  return p;
 }
 export function projectShareLink(p,pageURL){

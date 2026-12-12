@@ -1,7 +1,7 @@
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {parseAuthoring,assetFromAuthoring,AUTHORING_GUIDE,AUTHORING_SKILL,AUTHORING_EXAMPLE,AUTHORING_LIMIT} from './web/ai-authoring.js';
+import {parseAuthoring,assetFromAuthoring,AUTHORING_LIMIT} from './web/ai-authoring.js';
 import {bindFormulaParameters} from './web/formula-parameters.js';
 const root=dirname(fileURLToPath(import.meta.url));
 try{

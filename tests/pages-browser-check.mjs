@@ -3,6 +3,7 @@ import http from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {seedBrowserFolder} from './browser-folder-fixture.mjs';
 import {BUILTIN} from '../web/definition-runtime.js';
 import {GENERATOR_EXAMPLE} from '../web/generator-authoring.js';
 import {project,node} from '../web/tree-model.js';
@@ -14,18 +15,20 @@ const html=await readFile(new URL('../site/index.html',import.meta.url));
 const buildReport=JSON.parse(await readFile('test-results/pages-build.json','utf8')),site=resolve('site');
 const prefix='/MomoTextureForge/';
 const server=http.createServer(async(request,response)=>{
- try{const path=new URL(request.url,'http://localhost').pathname;if(!path.startsWith(prefix))throw Error();const file=resolve(site,decodeURIComponent(path.slice(prefix.length)||'index.html'));if(!file.startsWith(site+sep))throw Error();const bytes=await readFile(file);response.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'})[extname(file)]??'application/octet-stream');response.setHeader('Content-Length',bytes.length);response.end(bytes);}catch{response.writeHead(404);response.end();}
+ try{const path=new URL(request.url,'http://localhost').pathname;if(!path.startsWith(prefix))throw Error();if(path===prefix+'__test_setup__'){response.setHeader('Content-Type','text/html');response.end('<!doctype html>');return;}const file=resolve(site,decodeURIComponent(path.slice(prefix.length)||'index.html'));if(!file.startsWith(site+sep))throw Error();const bytes=await readFile(file);response.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'})[extname(file)]??'application/octet-stream');response.setHeader('Content-Length',bytes.length);response.end(bytes);}catch{response.writeHead(404);response.end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try{
  browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-webgl','--ignore-gpu-blocklist']});
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],requests=[],workers=[];let transferred=0;
+ const address='http://127.0.0.1:'+server.address().port+prefix;
+ // Resource creation needs a writable library. Keep it in this disposable browser context.
+ await page.goto(address+'__test_setup__');await seedBrowserFolder(page);
  page.on('response',response=>{transferred+=Number(response.headers()['content-length']||0);});
  page.on('pageerror',error=>errors.push(error.message));
  page.on('request',request=>{if(/^https?:/.test(request.url()))requests.push({url:request.url(),type:request.resourceType()});});
  page.on('worker',worker=>workers.push(worker.url()));
- const address='http://127.0.0.1:'+server.address().port+prefix;
  const ready=async()=>{await page.waitForFunction(()=>document.documentElement.dataset.ready==='true',null,{timeout:120000});};
  await page.goto(address);await ready();
  const initialBytes=transferred,initialRequests=requests.length;
@@ -103,7 +106,16 @@ try{
  assert.ok(requests.every(request=>new URL(request.url).pathname.startsWith(prefix)),JSON.stringify(requests));
  const offline=await browser.newPage();offline.on('pageerror',e=>errors.push(e.message));const offlineNetwork=[];offline.on('request',r=>{if(/^https?:/.test(r.url()))offlineNetwork.push(r.url());});
  await offline.goto(pathToFileURL(resolve('dist/MomoTextureForge.html')).href);await offline.waitForFunction(()=>document.documentElement.dataset.ready==='true');
- await offline.locator('#ai-tools').click();const offlineDownload=offline.waitForEvent('download');await offline.locator('#download-author-skill').click();assert.equal(await(await offlineDownload).failure(),null);await offline.locator('.ai-tools-dialog [data-close]').click();
+ await offline.locator('#ai-tools').click();
+ for(const [kind,filename] of [['author','texture-forge-ai-skill.zip'],['effects','texture-forge-effects-skill.zip']]){
+  const download=offline.waitForEvent('download');
+  await offline.locator('#download-'+kind+'-skill').click();
+  const zip=await download;
+  assert.equal(await zip.failure(),null);
+  assert.equal(zip.suggestedFilename(),filename);
+  assert.ok((await readFile(await zip.path())).equals(await readFile(resolve('dist',filename))),filename+' must match the offline kit');
+ }
+ await offline.locator('.ai-tools-dialog [data-close]').click();
  await offline.locator('#export-now').click();const offlinePNG=offline.waitForEvent('download');await offline.locator('#confirm-export').click();assert.equal(await(await offlinePNG).failure(),null);assert.deepEqual(offlineNetwork,[]);await offline.close();assert.deepEqual(errors,[]);
  const report={builtins:BUILTIN.catalog.length,views:['editor','examples','validate'],htmlBytes:html.length,initialBytes,initialRequests,emptyNewProject:true,undoNewProject:true,pngExport:png.length,separateWorker:true,offlineSkillAndPNG:true,embeddedGenerator:true,dynamicGenerator:true,materialPreview:true,customGenerator:true,customPixels,generatorColors,errors};
  await mkdir(new URL('../test-results/pages/',import.meta.url),{recursive:true});

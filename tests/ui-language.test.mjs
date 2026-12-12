@@ -10,7 +10,7 @@ import {messageError,hasMessage} from '../web/message-catalog.js';
 import {UI_CATALOGS} from '../web/locales/catalogs.js';
 import {graphicLabel,categoryLabel} from '../web/graphic-label.js';
 import {BY_ID,CATEGORIES} from '../web/catalog.js';
-import englishHelp from '../web/locales/help-en.js';
+import {helpSections} from '../web/user-help.js';
 
 test('every language has the same semantic message IDs, placeholders and declared UI bindings',async()=>{
  const report=await validateUICatalogs();assert.deepEqual(report.languages,['zh-CN','en']);assert.ok(report.referenced>1000);
@@ -45,6 +45,7 @@ test('editing Chinese wording does not change its key or English translation; mi
 });
 
 test('English help covers every bundled manual topic',()=>{
+ const englishHelp=Object.fromEntries(helpSections('en').filter(({id})=>!['start','license'].includes(id)).map(({id,body})=>[id,body]));
  assert.deepEqual(Object.keys(englishHelp).sort(),['workspace','layout','animation','image','recipes'].sort());
  for(const body of Object.values(englishHelp)){assert.ok(body.startsWith('# '));assert.ok(body.length>1000);assert.ok(!/[\u3400-\u9fff]/.test(body));}
 });

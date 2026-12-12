@@ -72,7 +72,7 @@ export function groupInspectorSections(host,{tab,graphic,state,multiple=false,sh
  const modules=()=>[...host.children].filter(child=>child.matches('details.inspector-module'));
  const defaults=modules().map(module=>module.dataset.module);
  if(tab==='shape'){
-  const priority=['modules.shapeParameters','editor.nodeColors','modules.node','modules.generator'];
+  const priority=['studio.controls','modules.shapeParameters','editor.nodeColors','modules.node','modules.generator'];
   defaults.sort((a,b)=>(priority.includes(a)?priority.indexOf(a):priority.length)-(priority.includes(b)?priority.indexOf(b):priority.length));
  }
  const ordered=state.order(tab,defaults);

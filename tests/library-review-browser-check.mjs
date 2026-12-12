@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {extname,resolve,sep} from 'node:path';
+import {chromium} from 'playwright';
+import {project,node} from '../web/tree-model.js';
+import {builtinAsset} from '../web/resource-assets.js';
+import {encodeResourcePack} from '../web/resource-pack.js';
+import {chooseWorkbench} from './workbench-browser.mjs';
+
+const built=process.argv.includes('--built'),standalone=process.argv.includes('--standalone'),mode=built?'built':standalone?'standalone':'source';
+const root=resolve(built?'site':standalone?'dist':'web'),out=resolve('test-results/library-review');await mkdir(out,{recursive:true});
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.glsl':'text/plain','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+const server=http.createServer(async(req,res)=>{
+ try{
+  const path=new URL(req.url,'http://test').pathname;
+  if(path==='/seed'){res.setHeader('Content-Type','text/html');res.end('<p>Seed</p>');return;}
+  const file=resolve(root,'.'+(path==='/'?(standalone?'/MomoTextureForge.html':'/index.html'):path));
+  if(!file.startsWith(root+sep)||!types[extname(file)])throw Error();
+  res.setHeader('Content-Type',types[extname(file)]);res.end(await readFile(file));
+ }catch{res.writeHead(404).end();}
+});
+await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+const base='http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:1440,height:940}}),errors=[];
+context.on('page',page=>page.on('pageerror',e=>{console.error(e);errors.push(e.message);}));
+const ready=page=>page.waitForFunction(()=>document.documentElement.dataset.ready==='true');
+async function visit(address=base){
+ const page=await context.newPage();page.setDefaultTimeout(10000);
+ page.on('console',msg=>{if(msg.type()==='error')console.error(msg.text());});
+ await page.goto(address);await ready(page);return page;
+}
+const menu=async(page,id)=>{await page.locator('#header-file-menu').click();await page.locator('#'+id).click();};
+const title=page=>page.locator('#project-name').inputValue();
+const rename=async(page,name)=>{await page.locator('#project-name').fill(name);await page.locator('#project-name').press('Enter');};
+const recent=async page=>{await menu(page,'recent-drafts');await page.locator('.draft-browser article').first().waitFor();};
+const restore=async(page,name)=>{await page.locator('.draft-restore').filter({hasText:name}).click();await page.locator('.draft-browser').waitFor({state:'hidden'});assert.equal(await title(page),name);};
+try{
+ const first=await visit();
+ await first.locator('.canvas-starters .example-tile').first().waitFor();
+ await first.waitForFunction(()=>[...document.querySelectorAll('.example-frame')].every(canvas=>canvas.toDataURL().length>1500));
+ await first.locator('#startup-screen').waitFor({state:'hidden'});await first.screenshot({path:out+'/'+mode+'-start.png'});
+ await first.locator('#shape-search').fill('冲击环');
+ assert.equal(await first.locator('#library-examples .example-tile').count(),2);
+ await first.locator('#library-examples .example-tile').first().click();
+ assert.equal(await first.locator('.canvas-starters').isVisible(),false);
+ assert.ok(await first.locator('#node-tree [role=treeitem]').count()>1);
+ await first.locator('#shape-search').fill('火焰');
+ assert.ok((await first.locator('#shape-library .tree-pattern-text').first().textContent()).includes('火焰'));
+ await first.locator('#shape-search').fill('');
+ await first.locator('#library-purpose').selectOption('trail');
+ await first.locator('#library-filter [data-value=animated]').click();
+ const card=first.locator('#shape-library .component-inspect').first();
+ await card.hover();await first.locator('.library-motion').waitFor();
+ await first.locator('#shape-search').hover();await first.locator('.library-motion').waitFor({state:'hidden'});
+ await card.focus();await first.locator('.library-motion').waitFor();
+ await first.locator('#shape-search').focus();
+ await first.locator('#open-graphics-library').click();
+ const manager=first.locator('.graphics-library-dialog');
+ await manager.getByRole('searchbox').fill('湍流火焰');
+ const animated=manager.locator('.graphics-card-preview[tabindex="0"]').first();
+ await animated.focus();await animated.locator('.library-motion').waitFor();
+ await manager.locator('header .graphics-close').click();
+ await first.emulateMedia({reducedMotion:'reduce'});await card.focus();
+ await first.waitForTimeout(300);assert.equal(await first.locator('.library-motion').count(),0);
+ await first.emulateMedia({reducedMotion:'no-preference'});
+ await first.locator('.tree-library-search .workspace-menu>summary').click();
+ await first.locator('#shape-library-view').selectOption('compact');await first.keyboard.press('Escape');
+ const compact=await first.locator('.tree-pattern-cards').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+ assert.ok(compact>=2);
+ await first.screenshot({path:out+'/'+mode+'-search.png'});
+ await first.locator('#library-filter [data-value=all]').click();await first.locator('#library-purpose').selectOption('');
+ await menu(first,'new-project');await first.locator('#add-group').click();await rename(first,'Original A');
+ await recent(first);await first.keyboard.press('Escape');
+ const second=await visit();assert.equal(await title(second),'Original A');
+ await rename(second,'Version B');await recent(second);await second.keyboard.press('Escape');
+ await first.reload();await ready(first);assert.equal(await title(first),'Original A');
+ await rename(first,'Version A');await recent(first);
+ await first.waitForFunction(()=>[...document.querySelectorAll('.draft-cards img')].every(img=>img.complete&&img.naturalWidth>0));
+ await first.screenshot({path:out+'/'+mode+'-drafts.png'});
+ await restore(first,'Version B');
+ await first.locator('#undo').click();assert.equal(await title(first),'Version A');
+ await first.locator('#redo').click();assert.equal(await title(first),'Version B');
+ await second.reload();await ready(second);assert.equal(await title(second),'Version B');
+ const sample=project();sample.name='Linked example';
+ const linked=await visit(base+'?example=1#tree='+Buffer.from(JSON.stringify(sample)).toString('base64'));
+ await rename(linked,'Edited example');await recent(linked);await linked.keyboard.press('Escape');
+ await linked.reload();await ready(linked);assert.equal(await title(linked),'Edited example');
+ const fresh=await visit();assert.equal(await title(fresh),'Version B');
+ await chooseWorkbench(fresh,'language-settings','en');await fresh.locator('#shape-search').fill('冲击环');
+ assert.equal(await fresh.locator('#library-examples .example-tile').count(),2);
+ await recent(fresh);await restore(fresh,'Version A');
+ const pack=project(),asset=builtinAsset('Circle');asset.definition.name='Private shape';
+ pack.name='Custom dependency';pack.root.children=[node('shape','Circle')];
+ const bytes=await encodeResourcePack(pack,{assets:[['Circle',asset]]});
+ await fresh.locator('#project-file').setInputFiles({name:'project.zip',mimeType:'application/zip',buffer:Buffer.from(bytes)});
+ await fresh.waitForFunction(()=>document.getElementById('project-name').value==='Custom dependency');
+ await menu(fresh,'new-project');await recent(fresh);await fresh.keyboard.press('Escape');
+ const reader=await visit();await recent(reader);await restore(reader,'Custom dependency');
+ await reader.reload();await ready(reader);assert.equal(await title(reader),'Custom dependency');assert.ok(await reader.locator('#preview-error').isHidden());
+ const old=await browser.newPage();
+ await old.goto(base+'seed');await old.evaluate(project=>localStorage.setItem('momo-texture-tree:draft:v1',JSON.stringify(project)),{...project(),name:'Legacy v1'});
+ await old.goto(base);await ready(old);assert.equal(await title(old),'Legacy v1');
+ await menu(old,'new-project');await recent(old);await restore(old,'Legacy v1');
+ assert.deepEqual(errors,[]);console.log('Passed '+mode+' discovery, animated previews, independent drafts, conflict recovery, example copies, imported assets and v1 migration');
+}finally{await browser.close();await new Promise(ok=>server.close(ok));}

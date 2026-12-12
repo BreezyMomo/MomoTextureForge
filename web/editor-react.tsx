@@ -158,6 +158,9 @@ function EditorHeader() {
           <CommandItem id="open-project">
             {uiText("editor.openProject")}
           </CommandItem>
+          <CommandItem id="recent-drafts">
+            {uiText("libraryReview.recent")}
+          </CommandItem>
           <CommandItem id="save-project" disabled={state.componentPreview}>
             {uiText("editor.saveProject")}
           </CommandItem>

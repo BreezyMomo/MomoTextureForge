@@ -116,6 +116,9 @@ export function EditorPanelsView({ panels }: { panels: EditorPanels }) {
               <option value="grid" data-i18n="editor.thumbnailGrid">
                 {uiText("editor.thumbnailGrid")}
               </option>
+              <option value="compact" data-i18n="libraryReview.compact">
+                {uiText("libraryReview.compact")}
+              </option>
               <option value="list" data-i18n="editor.list">
                 {uiText("editor.list")}
               </option>

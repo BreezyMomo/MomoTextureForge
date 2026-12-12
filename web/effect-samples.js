@@ -1,6 +1,7 @@
 // Editable effects built from ordinary nodes, arrangements and normalized tracks.
 import {node} from './tree-model.js';
 import {BY_ID} from './catalog.js';
+import {sanitizeMarkers} from './motion-markers.js';
 
 const group=name=>Object.assign(node('group'),{name});
 function shape(type,name,size,tint){
@@ -58,6 +59,62 @@ function frost(){
  const core=disc('冰蓝亮核',.45,'#c2ffff');envelope(core,.1,.15);scale(core,[[0,.03],[.15,.45],[1,.1]]);
  root.children=[mist,wave('扩散冰环','#75d9ff',.08),wave('细亮冰环','#d8ffff',.16),crystals,debris,core];return root;
 }
+// A 30 FPS one-shot with 48 intervals. Keep keys in frames here so the flash,
+// expanding rings and the three separately timed particle groups stay easy to edit.
+function frostCrystals(){
+ const root=group('冰霜新星 · 碎晶');
+ const keys=values=>values.map(([frame,value])=>[frame/48,value]);
+ function layer(type,name,tint,values,rotation,scaleKeys,opacityKeys,size=1){
+  const n=parameters(shape(type,name,size,tint),values);
+  n.transform.rotation=rotation;
+  if(scaleKeys)scale(n,keys(scaleKeys));
+  track(n,'opacity',keys(opacityKeys));root.children.push(n);return n;
+ }
+ function scatter(name,mark,count,seed,rotation,size,jitter,radii,sizes,opacity){
+  const n=group(name);n.children=[mark];n.transform.rotation=rotation;
+  const [position,scaleVariation,spin]=jitter;
+  Object.assign(n.arrange,{0:8,3:count,4:size,5:.08,8:position,9:scaleVariation,10:spin,11:seed,19:1,33:1});
+  track(n,'arrange.5',keys(radii),'linear');
+  track(n,'arrange.4',keys(sizes));track(n,'opacity',keys(opacity));root.children.push(n);
+ }
+ layer('Halo','深蓝外晕','#1464fc',{radius:.02,width:.48,strength:1.3},0,
+  [[0,.1],[6,.58],[16,.86],[44,1]],[[0,0],[4,1],[13,.93],[29,.41],[44,0],[48,0]]);
+ const mist=layer('VolumeSmoke','扩散冷雾','#327fde',{seed:935,radius:.85,density:1.4,turbulence:.85,quality:40},0,
+  [[0,.16],[7,.54],[19,.84],[48,.97]],[[0,0],[7,.52],[16,.64],[35,.19],[48,0]],.9);
+ clock(mist,[[0,0],[1,1.4]]);
+ const ring=layer('Halo','扩散冰环','#62c7ff',{radius:.12,width:.025},0,null,
+  [[0,0],[4,.04],[8,.95],[15,.64],[30,.12],[39,0],[48,0]],.94);
+ const rim=layer('Halo','细亮冰环','#ddfcff',{radius:.12,width:.008},0,null,
+  [[0,0],[4,0],[8,.92],[17,.64],[27,.13],[35,0],[48,0]],.94);
+ track(ring,'params.0',keys([[0,.04],[5,.18],[12,.55],[22,.82],[39,.99]]),'linear');
+ track(rim,'params.0',keys([[0,.04],[5,.23],[12,.58],[22,.85],[39,.99]]),'linear');
+ layer('Star','蓝晶光刺','#239cfa',{outerRadius:.89,starPoints:9,feather:.008,innerRadiusRatio:.13},19,
+  [[0,.06],[6,.59],[12,.87],[20,1],[37,.62]],[[0,0],[3,.45],[6,.82],[13,.64],[22,.23],[37,0],[48,0]]);
+ layer('SpikeBurst','碎光','#d0fcff',{count:11,parameterLength:.83,lengthRandomness:.76,bottomWidth:.011,feather:.007},36,
+  [[0,.1],[5,.54],[12,.96],[18,1],[30,.94]],[[0,0],[3,.38],[7,.91],[12,.62],[18,.19],[25,0],[48,0]]);
+ const crystal=parameters(shape('Polygon','棱晶',1,'#8eeaff'),{circumradius:.89,sideCount:4,feather:.01,rotationAngle:45});
+ crystal.transform.width=.22;
+ scatter('飞散冰晶',crystal,13,83,18,.075,[.065,.65,17],
+  [[0,.03],[5,.1],[12,.26],[22,.331],[36,.397],[48,.434]],
+  [[0,.01],[5,.053],[12,.122],[21,.069],[32,.031],[45,.013]],[[0,0],[4,0],[9,1],[16,1],[32,.61],[45,0],[48,0]]);
+ const snow=parameters(shape('GlintSpark','雪点',1,'#e4faff'),{armLength:.47,pointedness:20,centerSize:.21,flickerSpeed:0});
+ scatter('细雪余光',snow,32,82,13,.035,[.064,.56,80],
+  [[0,.03],[7,.12],[14,.32],[27,.375],[48,.408]],
+  [[0,.01],[9,.044],[19,.038],[33,.032],[48,.011]],[[0,0],[5,0],[11,1],[20,.83],[32,.72],[48,0]]);
+ layer('Snowflake','冰花','#d2faff',{radius:.88,branchCount:3,lineWidth:.012,branchLength:.81},14,
+  [[0,.1],[5,.22],[12,.51],[20,.63],[33,.72],[48,.8]],[[0,0],[7,0],[14,.67],[21,.81],[33,.24],[42,0],[48,0]]);
+ layer('NovaBurst','六角冰芒','#a1efff',{pointSharpness:4.8,radius:.94,feather:.006},14,
+  [[0,.02],[4,.49],[10,.79],[15,.59],[25,.32],[39,.08]],[[0,0],[4,1],[11,.94],[23,.43],[33,0],[48,0]]);
+ layer('Halo','冰蓝亮核','#bafcff',{radius:0,width:.39},0,
+  [[0,.03],[3,.52],[8,.41],[19,.26],[29,.11],[40,.03]],[[0,0],[3,1],[9,.93],[20,.55],[32,0],[48,0]],.45);
+ layer('GlintSpark','白色亮芯','#faffff',{armLength:.25,pointedness:37,centerSize:.12,armCount:6,flickerSpeed:0},14,
+  [[0,.02],[3,.66],[8,.43],[14,.58],[23,.23],[36,.03]],[[0,0],[2,1],[10,1],[18,.85],[28,.19],[35,0],[48,0]]);
+ const glint=parameters(shape('NovaBurst','极光十字',1,'#f5ffff'),{cornerCount:4,pointSharpness:3.8,radius:.94,feather:.01});
+ scatter('高光星点',glint,7,546,33,.035,[.058,.55,80],
+  [[0,.03],[6,.08],[14,.236],[26,.306],[48,.39]],
+  [[0,.01],[8,.013],[13,.106],[21,.046],[26,.083],[37,.035],[44,.012]],[[0,0],[7,0],[13,1],[24,.95],[37,.34],[46,0],[48,0]]);
+ return root;
+}
 function explosion(){
  const root=group('火焰爆炸');
  const smoke=parameters(shape('VolumeSmoke','尾段烟雾',.96),{seed:381,radius:.9,density:2.1,turbulence:1.2,quality:40});
@@ -78,7 +135,9 @@ function shieldImpact(){
  const ripple=wave('受击扩散波','#b4ffff',.12);Object.assign(ripple.transform,{x:.64,y:.6,width:.65,height:.65});
  ripple.mask=parameters(shape('Circle','波纹圆形限制',1,'#ffffff'),{radius:.92});
  const rim=parameters(shape('Halo','护盾边缘',.9,'#3bceff'),{radius:.9,width:.014});envelope(rim,.08,.55);
- root.children=[shield,rim,ripple,hit];return root;
+ root.children=[shield,rim,ripple,hit];
+ root.groupControls=[{name:'受击点',kind:'point',targets:[{id:hit.id},{id:ripple.id}]}];
+ return root;
 }
 function dotArray(){
  const root=group('可替换单元点阵');Object.assign(root.arrange,{0:1,1:10,2:7,4:.75,8:.06,9:.2,11:23});root.instanceContent='cycle-child';
@@ -127,8 +186,13 @@ function curtain(kind){
 export function effectSamples(){
  const make=(id,root,category,seconds,loopExport,tags)=>({name:root.name,nameKey:`examples.${id}.name`,description:`examples.${id}.description`,root,category,tags,previewTime:.3,
   output:{mode:'color',alpha:true,width:loopExport?256:512,height:loopExport?256:512,fps:30,seconds,exportSeconds:seconds,frames:Math.round(seconds*30)+(loopExport?0:1),columns:8,loopExport}});
+ const shards=make('frostCrystals',frostCrystals(),'vfx',1.6,false,['examples.completeAbility','examples.oneShotAnimation']);
+ shards.output.columns=7;
+ shards.previewTime=12/48;
+ shards.markers=sanitizeMarkers([{beat:'charge',at:0},{beat:'burst',at:4/48},{beat:'impact',at:12/48},{beat:'decay',at:32/48}]);
  return [
   ...[['lightningStrike',lightning(),1.2],['frostNova',frost(),1.6],['fireExplosion',explosion(),1.8],['holographicImpact',shieldImpact(),1.4]].map(([id,root,seconds])=>make(id,root,'vfx',seconds,false,['examples.completeAbility','examples.oneShotAnimation'])),
+  shards,
   make('replaceableDotArray',dotArray(),'arrangement',3,true,['examples.replaceableUnit','examples.mixedChildInstances']),
   ...[[1,'cleanRings','干净冲击环','#8cdfff'],[2,'liquidRipples','液态波纹','#59cbdc'],[0,'energyPulses','能量脉冲','#9f8bff']].map(([mode,id,name,tint])=>make(id,rings(mode,name,tint),'composition',4,true,['examples.waveformFlow','examples.loopingAnimation'])),
   make('coreHalo',glow(),'composition',3,true,['examples.independentCoreHalo','examples.loopingAnimation']),

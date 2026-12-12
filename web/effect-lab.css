@@ -1,0 +1,85 @@
+#effect-preview-controls {
+  min-width: 0;
+  max-height: 30%;
+  flex: none;
+  overflow: auto;
+}
+.effect-lab-bar[hidden],
+.effect-lab-bar [hidden],
+.effect-lab-settings[hidden],
+.effect-lab-settings [hidden] {display:none!important}
+.effect-preview-settings.effect-lab-bar {
+  padding: 6px 8px;
+  gap: 5px 12px;
+  margin-bottom: 6px;
+}
+.effect-lab-bar label, .effect-lab-bar select {min-width:0;max-width:100%}
+.effect-lab-bar label span {white-space:nowrap}
+.effect-lab-bar select {text-overflow:ellipsis}
+.effect-lab-bar input[type=range] {width:76px;min-width:36px}
+.effect-lab-bar output,.effect-lab-fields output {font-variant-numeric:tabular-nums}
+.effect-lab-bar .effect-lab-open[aria-expanded=true] {
+  background:var(--ui-selected);
+  border-color:var(--ui-accent-text);
+}
+.effect-lab-scene {display:flex;gap:4px;flex-wrap:wrap}
+.effect-lab-error {color:var(--ui-danger);overflow-wrap:anywhere}
+.effect-lab-error:empty {display:none}
+.effect-lab-settings {
+  position:fixed;
+  container-type:inline-size;
+  display:flex;
+  flex-direction:column;
+  z-index:1200;
+  width:min(328px,calc(100vw - 16px));
+  max-height:calc(100dvh - 16px);
+  border:1px solid var(--ui-line-strong);
+  border-radius:var(--ui-window-radius);
+  background:var(--ui-panel);
+  color:var(--ui-text);
+  box-shadow:0 12px 32px var(--ui-shadow);
+  overflow:hidden;
+  font-size:12px;
+}
+.effect-lab-title {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 11px;background:var(--ui-panel-header-bg);border-bottom:1px solid var(--ui-line);
+}
+.effect-lab-title strong {font-size:13px;font-weight:500}
+.effect-lab-fields {
+  display:grid;gap:10px;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;
+}
+.effect-lab-fields label {
+  display:grid;grid-template-columns:minmax(75px,1fr) minmax(58px,1.2fr) 48px;
+  align-items:center;gap:8px;min-height:28px;overflow-wrap:anywhere;
+}
+.effect-lab-fields label:has(input[type=checkbox]),.effect-lab-fields label:has(select) {
+  grid-template-columns:minmax(0,1fr) auto;
+}
+.effect-lab-fields select {max-width:155px}
+.effect-lab-fields .effect-lab-hdr {
+  padding-top:8px;border-top:1px solid var(--ui-line);font-weight:500;
+}
+.effect-lab-fields input {accent-color:var(--ui-accent-text)}
+.effect-lab-fields input[type=range] {min-width:0;width:100%;margin:0;padding:0;cursor:pointer}
+.effect-lab-fields output {color:var(--ui-accent-text);text-align:end}
+.effect-lab-group {display:grid;gap:6px}
+.effect-lab-group:empty {display:none}
+@container (max-width:260px) {
+  .effect-lab-fields label:has(input[type=range]) {
+    grid-template-columns:1fr auto;
+    gap:2px;
+  }
+  .effect-lab-fields input[type=range] {grid-column:1/-1;grid-row:2}
+  .effect-lab-fields output {grid-column:2;grid-row:1}
+  .effect-lab-fields label:has(select) {grid-template-columns:1fr}
+}
+.effect-preview-card {
+  container-type:inline-size;
+  line-height:1.4;
+}
+.effect-preview-heading {overflow-wrap:anywhere}
+@container (max-width:310px) {
+  .effect-preview-card .effect-preview-heading {padding:5px 7px}
+  .effect-preview-card .effect-preview-heading span {display:none}
+}

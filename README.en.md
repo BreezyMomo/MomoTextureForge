@@ -16,16 +16,22 @@ Source and documentation: [GitHub primary repository](https://github.com/BreezyM
 
 > Callouts: 1 Manage the graphics library; 2 Select a node; 3 Switch texture channel; 4 Edit the selected node.
 
+## Try an impact effect
+
+1. Choose **All** in the sidebar library, clear category and use filters, then search for **Crystal shards**. Open a copy of **Frost nova · Crystal shards**. Return to your previous canvas through **File → Recent drafts**.
+2. Choose **Layout → VFX workspace**, set the ruler to **Frames**, expand **Timing** and click **Impact** to jump to frame 12. In 2D, click **Set A**, select the flying crystal group and change its count from 13 to 20 under **Transform / Layout** and switch between A and B. [See the workspace](docs/11-workspace-layout.en.md)
+3. Expand **Atlas check** on the right and click **Generate thumbnail grid**. Inspect the spread and fade one cell at a time. At 30 FPS over 1.6 seconds, including the endpoint gives 49 frames in a 7 × 7 grid. [Test overlap and particles](docs/07-normal-and-material.en.md#6-effect-tests) · [Export the atlas and metadata](docs/08-export.en.md)
+
 ## What you can create
 
-- **Graphics and textures:** 305 built-in shapes, patterns, noise and vector resources, plus your own images and SVG files.
+- **Graphics and textures:** 307 built-in shapes, patterns, noise and vector resources, plus your own images and SVG files.
 - **Custom resources:** write GLSL formulas or multipass generator JSON, expose parameters, colors and opacity, and validate the live preview.
 - **Animated effects:** fire, smoke, lightning, sparks, water, caustics and volumetric effects, with built-in time motion and parameter keyframes.
 - **Ribbon textures:** folded strands, refractive membranes and particle strands, with trail style presets, evolving shapes and horizontal seamless tiling.
 - **Compositions:** groups, regions and UVs; grid, radial, scatter, border, contour, herringbone, weave and rule-based arrangements; gradients, flow fields, blending, masks and node postprocessing with searchable effects, Before/After comparisons and drag ordering.
 - **Batch editing:** multi-selection retains Shape (including coloring), Transform / Layout, Animation and Composite tabs for shared settings. Matching shapes also share shape-specific parameters. Alignment and even distribution are available.
 - **Material inspection:** Color, Height and Normal channels; 2D textures or lit sphere, plane and cube previews.
-- **Effect inspection:** compare alpha and additive blending on dark and light backgrounds using the same frame. Adjust playback, display size and preview brightness.
+- **Effect inspection** covers individual sprites, overlap, particles, trails and dissolve. Compare alpha and additive blending on a local scene and simulate HDR and bloom.
 - **Custom workspaces:** dock, split, merge tabs and float panels inside the page. Layouts are remembered automatically and can be saved by name.
 - **Common controls and appearance:** collapse, reorder and pin parameter modules to one or all nodes; move curve windows and customize themes, accents, style and density.
 - **Delivery and reuse:** PNG, GIF animations, EXR, frame ZIPs, atlases, PSD, SVG contours, editable projects, resource backups and remote libraries.
@@ -44,7 +50,7 @@ Source and documentation: [GitHub primary repository](https://github.com/BreezyM
 
 The sidebar and manager share one library. Canvas nodes are independent instances; saving library changes leaves existing instances unchanged.
 
-**Examples** groups editable effects and studies by category. Choose **Edit on canvas** to inspect their layers; animated examples include playback and export settings:
+**Examples** groups 57 editable effects and studies by category. Choose **Edit on canvas** to inspect their layers; animated examples include playback and export settings:
 
 - Abilities and light: starcore, slash trails, hits, shock rings, vortices, lightning, frost nova, fire explosions, shields, arrays, flowing rings and curtains. See [Ability, ring and curtain presets](docs/13-effect-presets.en.md).
 - Composition and arrangement: summoning circles, petals/stars, honeycombs, handdrawn styles, border lights, contour dots, herringbone/basket weave, flow fields, connected tiles and boundary handling.
@@ -72,6 +78,7 @@ Each chapter includes real interface screenshots with numbered callouts, entry p
 | Download Skills, provide a catalog, import AI output | [AI collaboration and help](docs/10-ai-and-help.en.md) |
 | Dock, split, float and save your workspace | [Custom panel layouts](docs/11-workspace-layout.en.md) |
 | Switch language; configure resource names and parameter aliases | [Language and aliases](docs/12-language-and-aliases.en.md) |
+| Retime crystal shards, drag the shield impact point or replace array units | [Ability, ring and curtain presets](docs/13-effect-presets.en.md) |
 | Distinguish graphic generation/postprocessing and deliver Unity Shaders | [Shader categories and Unity export](docs/14-shader-reference.en.md) |
 
 More: [Manual contents](docs/README.en.md) · [FAQ](docs/faq.en.md) · [Development and deployment](docs/development.en.md).

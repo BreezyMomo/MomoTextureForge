@@ -2,6 +2,8 @@ import {exportFrameProgress,exportFrameSeconds} from './tree-model.js';
 import {outputDimensions} from './tree-view.js';
 import {TreeRenderer} from './tree-renderer.js';
 import {runExportWorker} from './export-job.js';
+import {sequenceBudget} from './sequence-budget.js';
+import {messageError} from './message-catalog.js';
 
 export const EXPORT_FORMATS=['png','exr','frames','atlas','atlas-exr','batch','batch-atlas','gif','psd','psd-vector','svg'];
 // Uses the editor's renderer, encoders, timeline sampling and worker exporters.
@@ -17,10 +19,8 @@ export async function exportNativeProject(source,{format='png',seconds=0,thresho
  };
  const frame=(w,h,t=time,s=seconds)=>render(p,w,h,t,s);
  async function sequence(w,h,kind){
-  if(o.frames>10000)throw Error('Export exceeds 10000 frames');
-  const cols=Math.min(o.columns,o.frames),width=w*cols,height=h*Math.ceil(o.frames/cols);
-  if(kind!=='frames'&&(width>8192||height>8192||width*height>16777216))throw Error('Atlas exceeds native size budget');
-  if(w*h*o.frames>33554432)throw Error('Sequence exceeds native pixel budget');
+  const {columns:cols,width,height,issues}=sequenceBudget(w,h,o.frames,kind==='frames'?0:o.columns);
+  if(issues.length)throw messageError(issues[0]);
   frames=o.frames;if(kind!=='frames')dimensions={width,height};
   const atlas=kind==='frames'?null:new Float32Array(width*height*4),entries=[];
   for(let i=0;i<o.frames;i++){

@@ -2,7 +2,9 @@ import {EFFECT_PARAMETERS} from './post-effect-specs.js';
 import {animationWorkspaceSettings} from './animation-workspace-controls.js';
 import {normalizeDashPattern} from './sketch-options.js';
 import {messageError} from './message-catalog.js';
-import {uiText} from './ui-language.js';
+import {uiText,uiFormat,uiError} from './ui-language.js';
+import {beats} from './motion-markers.js';
+import {retimeKeys,tickLabel,timingScale} from './motion-timing.js';
 import {intervalProjection} from './animation-intervals.js';
 import {find,localClock,pathGet,keyValue,animationType,ANIMATION_ENUMS,ANIMATION_BOOLS,fieldSpec,walk} from './tree-model.js';
 import {timeKey} from './animation-values.js';
@@ -34,12 +36,15 @@ export function mappedKeyTimes(chain,key){
 
 export function createAnimationWorkspace(host,api){
  let scope=api.getRoot().id,view='keys',filter='all',snap='grid',zoom=1,start=0,signature='',dragging=false,selection=[],clipboard=null,curvePath=null;
- const folded=new Set(),maps=new Map();let extraOpen=false,lastClick=null;
+ const folded=new Set(),maps=new Map();let extraOpen=false,lastClick=null,unit='progress',beat='impact',rhythmOpen=false;
+ const duration=()=>api.seconds?.()??1, fps=()=>api.fps?.()??30;
+ const scale=()=>timingScale(unit,duration(),fps());
+ const display=t=>tickLabel(t,unit,duration(),fps());
  const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
  const button=(text,fn,title=text)=>{const b=el('button',text,'ui-action-quiet');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b;};
  const choice=(name,items,value,fn)=>{const s=el('select');s.setAttribute('aria-label',uiText(name));for(const [v,t]of items){const o=el('option',(String(v).startsWith('params.') ? t : uiText(t)));o.value=v;s.append(o);}s.value=value;s.onchange=()=>fn(s.value);return s;};
  const number=(name,value,fn,min,max,step=.001)=>{const e=el('input');e.type='number';e.step=step;if(min!==undefined)e.min=min;if(max!==undefined)e.max=max;e.value=value;e.setAttribute('aria-label',uiText(name));e.title=uiText(name);e.onchange=()=>{const v=+e.value;if(Number.isFinite(v))fn(v);};return e;};
- const fail=e=>{(api.notify??(()=>{}))(e.message??String(e));return false;};
+ const fail=e=>{(api.notify??(()=>{}))(uiError(e));return false;};
  const change=fn=>{try{if(api.change(fn)===false)return false;signature='';update(true);return true;}catch(e){return fail(e);}};
  const resetSelection=()=>{selection=[];signature='';};
  const root=()=>find(api.getRoot(),scope)?.node??api.getRoot();
@@ -66,8 +71,9 @@ export function createAnimationWorkspace(host,api){
  function trackTools(n,path,left){const t=n.tracks[path];left.append(button('＋',()=>change(()=>{recordValue(n,path,api.progressNode(n.id),api.value?.(n.id,path)??pathGet(n,path));}), (uiText("timeline.addAtCurrentProgress") + api.label(path,n))),button(t.muted?'○':'●',()=>change(()=>{if(t.muted)delete t.muted;else t.muted=true;}),(uiText("timeline.enableTrack") + api.label(path,n))),button('×',()=>{if(api.confirm?.(((uiText("library.delete") + api.label(path,n)) + uiText("timeline.andItsEntireAnimationTrack")))===false)return;change(()=>delete n.tracks[path]);},(uiText("timeline.deleteTrack") + api.label(path,n))));}
  function update(force=false){
  const r=root();scope=r.id;selection=selection.filter(s=>find(api.getRoot(),s.id)?.node.tracks[s.path]?.keys.some(k=>sameTime(k[0],s.time)));
- const sig=JSON.stringify([scope,view,filter,snap,zoom,start,api.getNode().id,r,selection,api.editMode?.(),curvePath,!!clipboard]);
+ const sig=JSON.stringify([unit,duration(),fps(),scope,view,filter,snap,zoom,start,api.getNode().id,r,selection,api.editMode?.(),curvePath,!!clipboard]);
  if(!dragging&&(!api.isInteracting?.()||force)&&(force||sig!==signature)){
+ const oldScroll=host.querySelector('.animation-tracks')?.scrollTop??0;
  signature=sig;host.replaceChildren();host.className='animation-workspace';host.tabIndex=0;maps.clear();
  const nav=el('div','','animation-tools animation-navigation');host.append(nav);nav.append(el('strong',uiText("timeline.editingScope")));
  const ancestry=[];let f=find(api.getRoot(),scope);while(f){ancestry.unshift(f.node);f=f.parent?find(api.getRoot(),f.parent.id):null;}
@@ -82,19 +88,58 @@ export function createAnimationWorkspace(host,api){
  const mode=api.editMode?.()??'normal';for(const [v,title]of [['record',"editor.record"],['base',"editor.editBaseValue"]]){const b=button(uiText(title),()=>api.setEditMode?.(mode===v?'normal':v));b.title=(v==='record' ? (mode==='record' ? uiText("editor.stopRecordingAndReturnToNormalEditing") : uiText("editor.recordParameterChangesAsKeyframes")) : (mode==='base' ? uiText("editor.exitBaseValueEditing") : uiText("editor.editBaseValuesRecordingOff")));b.dataset.animationMode=v;b.className='ui-mode-button '+(v===mode?(v==='record'?'active recording':'active'):'');b.setAttribute('aria-pressed',String(v===mode));editModes.append(b);}
  tools.append(choice(uiText("timeline.trackFilter"),[['all',"timeline.allNodes"],['selected',"timeline.selectionSubtree"],['animated',"timeline.animatedNodes"]],filter,v=>{filter=v;signature='';update(true);}),choice(uiText("timeline.timeSnapping"),[['grid',"timeline.snapToGrid"],['keys',"timeline.snapToKeyframesOnly"],['frames',"timeline.snapToExportFPS"],['off',"timeline.noSnapping"]],snap,v=>{snap=v;signature='';update(true);}),number(uiText("timeline.timelineZoom"),zoom,v=>{zoom=Math.max(1,Math.min(20,v));start=Math.min(start,1-1/zoom);signature='';update(true);},1,20,.5));
  if(zoom>1)tools.append(number(uiText("timeline.timelineStart"),start,v=>{start=Math.max(0,Math.min(1-1/zoom,v));signature='';update(true);},0,1-1/zoom,.01));
- const cursor=number(uiText("editor.scopeProgress"),progress(),seek,0,1);cursor.dataset.animationCursor='true';tools.append(cursor);
+ const units=choice("studio.ruler",[['progress','studio.progress'],['frames','studio.frames'],['seconds','studio.seconds']],unit,id=>{unit=id;update(true);});
+ units.className='studio-units';units.title=uiText('studio.localTime');tools.append(units);
+ const cursor=number('studio.position',+display(progress()),v=>seek(v/scale()),0,unit==='frames'?Math.ceil(scale()):scale(),unit==='frames'?1:.001);cursor.dataset.animationCursor='true';tools.append(cursor);
  const editbar=el('div','','animation-tools animation-key-actions');host.append(editbar);
  const copyKeys=button(uiText("timeline.copy"),copy),pasteKeys=button(uiText("timeline.paste"),paste),deleteKeys=button(uiText("timeline.deleteKeyframe"),deleteSelected,uiText("timeline.deleteSelectedKeyframes"));
  copyKeys.dataset.keyAction='copy';pasteKeys.dataset.keyAction='paste';deleteKeys.dataset.keyAction='delete';
  copyKeys.disabled=deleteKeys.disabled=!selection.length;pasteKeys.disabled=!clipboard?.length;deleteKeys.classList.add('ui-action-destructive');
- editbar.append(copyKeys,pasteKeys,deleteKeys,el('span',(selection.length + uiText("timeline.keyframesSelectedShiftToMultiselectDragEmptySpaceToBoxSelect"))));
+ const picked=el('span',uiFormat('studio.keys',selection.length));picked.title=selection.length+uiText('timeline.keyframesSelectedShiftToMultiselectDragEmptySpaceToBoxSelect');
+ editbar.append(copyKeys,pasteKeys,deleteKeys,picked);
+ const timing=el('details','','animation-extra studio-rhythm'),summary=el('summary',uiText('studio.rhythm'));
+ timing.append(summary);host.append(timing);timing.open=rhythmOpen;
+ timing.ontoggle=()=>{if(timing.isConnected)rhythmOpen=timing.open;};
+ const strip=el('div','','animation-tools studio-marker-controls');timing.append(strip);
+ const beatSelect=choice('studio.marker',beats.map(id=>[id,'studio.beat.'+id]),beat,id=>beat=id);
+ strip.append(beatSelect,button(uiText('studio.mark'),()=>change(()=>{
+  const node=root();node.markers=[...(node.markers??[]).filter(m=>m.beat!==beat),{beat,at:roundTime(progress())}];
+ })));
+ for(const marker of r.markers??[]){
+  const name=uiText('studio.beat.'+marker.beat);
+  strip.append(button(name+' '+display(marker.at),()=>seek(marker.at)),button('×',()=>change(()=>{r.markers=r.markers.filter(m=>m.beat!==marker.beat);}),uiFormat('studio.removeMarker',name)));
+ }
+ const rowTools=el('div','','animation-tools studio-retime');timing.append(rowTools);
+ const fields=[['studio.offset',0,-72000,72000],['studio.scale',1,.01,100],['studio.stagger',0,-72000,72000]].map(([key,value,min,max])=>{
+  const label=el('label',uiText(key)),field=number(key,value,()=>{},min,max,.001);label.append(field);rowTools.append(label);return field;
+ });
+ const apply=button(uiText('studio.retime'),()=>{
+  for(const field of fields)if(!field.value||!field.reportValidity())return;
+  const [offset,factor,stagger]=fields.map(f=>f.valueAsNumber);
+  change(()=>{selection=retimeKeys(api.getRoot(),selection,mapFor,{offset:offset/scale(),scale:factor,stagger:stagger/scale()});});
+ });
+ apply.disabled=!selection.length;rowTools.append(apply,el('span',uiText('studio.retimeHelp')));
  const selected=api.getNode();if(!api.isVirtualRoot?.(selected)){const extras=el('details','','animation-extra');extras.append(el('summary',uiText("timeline.addTrackAnimationTemplate")));const extraTools=el('div','','animation-tools');extras.append(extraTools);host.append(extras);extras.open=extraOpen;extras.ontoggle=()=>{extraOpen=extras.open;};
  const paths=animatablePaths(selected),add=choice(uiText("timeline.addAnimatedProperty"),paths.map(p=>[p,api.label(p,selected)]),paths[0],()=>{});extraTools.append(add,button(uiText("timeline.addTrack"),()=>change(()=>{recordValue(selected,add.value,api.progressNode(selected.id),api.value?.(selected.id,add.value)??pathGet(selected,add.value));curvePath={id:selected.id,path:add.value};})));
  const templates=choice(uiText("timeline.animationTemplate"),ANIMATION_TEMPLATES,'pulse',()=>{});extraTools.append(templates,button(uiText("timeline.applyTemplate"),()=>{const tracks=templateTracks(selected,templates.value);if(Object.keys(tracks).some(p=>selected.tracks[p])&&api.confirm?.(uiText("timeline.thisTemplateReplacesTracksForMatchingParametersAndRetainsOtherTracks"))===false)return;change(()=>{Object.assign(selected.tracks,tracks);selected.animationEnabled=true;});}));
  }
  const scroll=el('div','','animation-tracks');host.append(scroll);
  function row(title,depth=0){const row=el('div','','animation-track'),left=el('div','','animation-track-name'),lane=el('div','','animation-lane');left.style.paddingLeft=(6+depth*12)+'px';left.append(title);row.append(left,lane);scroll.append(row);const head=el('div','','animation-playhead');lane.append(head);return {left,lane,row};}
- const ruler=row(el('span',uiText("timeline.currentScope")));ruler.row.classList.add('animation-ruler');for(let i=0;i<=10;i++){const tick=el('span',(start+i/10/zoom).toFixed(2),'animation-tick');tick.style.left=i*10+'%';ruler.lane.append(tick);}
+ const ruler=row(el('span',unit==='progress'?uiText("timeline.currentScope"):uiText("studio."+unit)+' · 0 – '+display(1)));ruler.row.classList.add('animation-ruler');const ticks=host.clientWidth&&host.clientWidth<680?4:8;
+ for(let i=0;i<=ticks;i++){
+  let t=start+i/ticks/zoom;
+  if(unit==='frames'){
+   t=Math.round(t*scale())/scale();
+   if(t>1||t<start||t>start+1/zoom||i&&t===Math.round((start+(i-1)/ticks/zoom)*scale())/scale())continue;
+  }
+  const tick=el('span',display(t),'animation-tick');tick.style.left=pos(t)+'%';if(pos(t)<3||pos(t)>97)tick.style.transform=pos(t)<3?'none':'translateX(-100%)';ruler.lane.append(tick);
+ }
+ for(const marker of r.markers??[]){
+  if(pos(marker.at)<0||pos(marker.at)>100)continue;
+  const tag=button(uiText('studio.beat.'+marker.beat),()=>seek(marker.at));tag.className='studio-beat';
+  tag.onpointerdown=e=>e.stopPropagation();tag.style.left=pos(marker.at)+'%';if(pos(marker.at)>90)tag.style.transform='translateX(-100%)';ruler.lane.append(tag);
+ }
+ if(r.markers?.length)ruler.row.classList.add('with-markers');
  const at=(e,lane)=>start+(e.clientX-lane.getBoundingClientRect().left)/Math.max(1,lane.getBoundingClientRect().width)/zoom;
  ruler.lane.onpointerdown=e=>{dragging=true;ruler.lane.setPointerCapture?.(e.pointerId);seek(snapAt(at(e,ruler.lane)));ruler.lane.onpointermove=e=>seek(snapAt(at(e,ruler.lane)));ruler.lane.onpointerup=()=>{ruler.lane.onpointermove=null;dragging=false;signature='';update(true);};ruler.lane.onpointercancel=cancel;};
  function visit(n,chain,depth){
@@ -153,10 +198,12 @@ export function createAnimationWorkspace(host,api){
  }
  }}
  if(view==='curves'&&curvePath){const n=find(api.getRoot(),curvePath.id)?.node;if(n?.tracks[curvePath.path]?.keys.length){if(scope!==n.id)host.append(button(uiText("timeline.enterLocalCurveEditing"),()=>{scope=n.id;seek(0);signature='';update(true);}));else animationCurveView(host,{node:n,path:curvePath.path,selectedTime:selection.find(s=>s.id===n.id&&s.path===curvePath.path)?.time??n.tracks[curvePath.path].keys[0]?.[0],onSelect:(t,rebuild=true)=>{pick(n.id,curvePath.path,t);if(rebuild){seek(t);signature='';update(true);}},change,begin,preview,end,cancel,getRoot:api.getRoot,notify:fail});}}
- const note=el('p',uiText("timeline.clickTheRulerToSeekDragBlueIntervalsStripedIntervalsAre"),'tree-note');host.append(note);
+ scroll.scrollTop=oldScroll;
+ const hint=el('details','','studio-timing-help');hint.append(el('summary','?'),el('p',uiText('timeline.clickTheRulerToSeekDragBlueIntervalsStripedIntervalsAre'),'tree-note'));
+ hint.firstChild.setAttribute('aria-label',uiText('menu.help'));host.append(hint);
  }
- host.querySelectorAll('.animation-playhead').forEach(e=>e.style.left=pos(progress())+'%');const cursor=host.querySelector('[data-animation-cursor]');if(cursor&&document.activeElement!==cursor)cursor.value=progress().toFixed(3);
- host.onkeydown=e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.code==='Space'&&e.target.closest('button,summary'))return;const mod=e.ctrlKey||e.metaKey;if(mod&&e.key.toLowerCase()==='c'){e.preventDefault();copy();}else if(mod&&e.key.toLowerCase()==='v'){e.preventDefault();paste();}else if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();selection=[...host.querySelectorAll('.animation-key:not(.mapped)')].map(k=>({id:k.dataset.id,path:k.dataset.path,time:+k.dataset.time}));signature='';update(true);}else if(['Delete','Backspace'].includes(e.key)){e.preventDefault();deleteSelected();}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const d=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.1:snap==='frames'?1/(api.frames?.()??30):.01);if(selection.length)moveSelection(d);else seek(progress()+d);}else if(e.key==='Escape'){cancel();}else if(e.code==='Space'){e.preventDefault();api.togglePlay?.();}};
+ host.querySelectorAll('.animation-playhead').forEach(e=>e.style.left=pos(progress())+'%');const cursor=host.querySelector('[data-animation-cursor]');if(cursor&&document.activeElement!==cursor)cursor.value=unit==='progress'?progress().toFixed(3):display(progress());
+ host.onkeydown=e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.code==='Space'&&e.target.closest('button,summary'))return;const mod=e.ctrlKey||e.metaKey;if(mod&&e.key.toLowerCase()==='c'){e.preventDefault();copy();}else if(mod&&e.key.toLowerCase()==='v'){e.preventDefault();paste();}else if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();selection=[...host.querySelectorAll('.animation-key:not(.mapped)')].map(k=>({id:k.dataset.id,path:k.dataset.path,time:+k.dataset.time}));signature='';update(true);}else if(['Delete','Backspace'].includes(e.key)){e.preventDefault();deleteSelected();}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const d=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.1:snap==='frames'||unit==='frames'?1/(api.frames?.()??30):.01);if(selection.length)moveSelection(d);else seek(progress()+d);}else if(e.key==='Escape'){cancel();}else if(e.code==='Space'){e.preventDefault();api.togglePlay?.();}};
  }
  const settings=()=>structuredClone({scope:root().id,view,filter,snap,zoom,start,selection:selection.filter(s=>find(api.getRoot(),s.id)?.node.tracks[s.path]?.keys.some(k=>sameTime(k[0],s.time))),curvePath:curvePath&&find(api.getRoot(),curvePath.id)?.node.tracks[curvePath.path]?curvePath:null,folded:[...folded].filter(id=>find(api.getRoot(),id)),extraOpen});
  const read=()=>{const tracks=[];walk(api.getRoot(),n=>{for(const [path,track]of Object.entries(n.tracks))tracks.push({id:n.id,path,track:structuredClone(track),type:animationType(n,path)});});return {settings:settings(),progress:progress(),tracks,clipboardCount:clipboard?.length??0,dragging};};

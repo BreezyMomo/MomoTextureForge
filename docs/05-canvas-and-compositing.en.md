@@ -466,10 +466,12 @@ Shortcuts: Ctrl/Cmd+D duplicates, Delete removes, Ctrl+Z undoes and Ctrl+Shift+Z
 1. Choose **Preview mode → Effect preview**, normally using the Color channel.
 2. Select dark, light, side-by-side comparison or a custom background. Comparison displays two rows for dark/transparent-edge inspection.
 3. View alpha, additive or both. Alpha retains occlusion; additive adds texture color multiplied by alpha to the background.
-4. Existing playback, restart, scrubber and timeline controls update every tile with the same frame. Parameter edits update them together.
+4. In Single sprite mode, playback, restart, scrubbing and the timeline update every tile with the same frame. Parameter edits update them together.
 5. Display size changes coverage. Preview brightness simulates a 0–3 color multiplier. Reset restores the default dark side-by-side comparison.
 
 Background, size, blend and preview brightness affect viewing only. They are not written to the project, node blend/opacity, export background, PNG or frame sequence. Change the actual texture in the inspector/export settings. Confirm engine-specific HDR, color-space and material behavior in the target project.
+
+To check whether repeated hits wash out highlights, choose **Overlap**. Start with zero time offset, then stagger the copies. To inspect particles, trails or dissolve edges against a game screenshot, see [Effect tests](07-normal-and-material.en.md#6-effect-tests).
 
 Canvas transform and UV dragging pause in effect preview; inspector edits remain available. Return to **2D canvas** for dragging, or use **3D material** for surface-lighting inspection.
 

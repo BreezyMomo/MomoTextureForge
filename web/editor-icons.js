@@ -1,10 +1,14 @@
 // Shared geometry for editor controls. Icons carry no translated text or project data.
 const paths={
+ star:'m12 3 2.9 5.9 6.5 1-4.7 4.6 1.1 6.5L12 18l-5.8 3 1.1-6.5-4.7-4.6 6.5-1Z',
+ lock:'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
  play:'m8 4 12 8-12 8Z',pause:'M8 4v16M16 4v16',
  reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
+ expand:'M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4M4 4l6 6M20 4l-6 6M4 20l6-6m10 6-6-6',
  keyframe:'m12 3 9 9-9 9-9-9Z',
  drag:'M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01',
  more:'M5 12h.01M12 12h.01M19 12h.01',
+ add:'M12 4v16M4 12h16',
  help:'M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
  chevron:'m8 5 7 7-7 7',down:'m5 8 7 7 7-7',
  pin:'M9 3h6l-1 6 4 4v2H6v-2l4-4-1-6ZM12 15v6',

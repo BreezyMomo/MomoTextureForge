@@ -28,14 +28,39 @@ node portable-authoring-cli.mjs project catalog --query ring --output test-resul
 node portable-authoring-cli.mjs project schema --output test-results/project-schema.json
 node portable-authoring-cli.mjs project create skills/texture-forge-author/references/example.project.json --output test-results/energy.zip
 node portable-authoring-cli.mjs project check test-results/energy.zip --times 0,0.5,1,1.5,2 --output test-results/energy-preview
-node portable-authoring-cli.mjs project edit test-results/energy.zip --operations changes.json --output test-results/energy-v2.zip
+```
+
+要把示例徽章改成单次打击效果，将下面的配方保存为 `test-results/changes.json`。`ring` 与 `lightning` 是该示例的实际节点 ID，其他项目先用 `project inspect` 查询。
+
+```json
+{
+  "schema": "momo.project-authoring/v1",
+  "operations": [
+    {"op": "set-project", "output": {"seconds": 1.6, "exportSeconds": 1.6, "fps": 30, "columns": 7, "loopExport": false}},
+    {"op": "animation-template", "node": "ring", "template": "shock"},
+    {"op": "animation-template", "node": "lightning", "template": "impact"}
+  ]
+}
+```
+
+```sh
+node portable-authoring-cli.mjs project edit test-results/energy.zip --operations test-results/changes.json --output test-results/energy-v2.zip
+node portable-authoring-cli.mjs project check test-results/energy-v2.zip --times 0,0.072,0.24,0.8,1.6 --size 256 --output test-results/impact-preview
 node portable-authoring-cli.mjs project unpack test-results/energy-v2.zip --output test-results/energy.document.json
 node portable-authoring-cli.mjs project pack test-results/energy.document.json --output test-results/energy-v3.zip
+node portable-authoring-cli.mjs project inspect test-results/energy-v3.zip --time 0.24 --output test-results/energy-brief.json
 ```
 
 下载的Skill中将入口换成 `scripts/texforge.mjs`，示例在 `references/example.project.json`。AI按实际目录ID与参数variable/role创建组合、遮罩、排列、后处理顺序和关键帧，导入本地公式/生成器/图片/SVG/正式资源包，或把完整作品复用成可编辑组件。`unpack/pack` 保留项目与完整依赖源码，使用正式打包器重算哈希和映射。操作范围、资源选择、单位和完整配方见[离线项目工具说明](skills/texture-forge-author/references/offline-projects.md)。
 
 用户从 **文件 → 打开项目** 选择ZIP，继续修改并保存，再交回AI继续处理。创建/修改/打包会校验结构、编译全部依赖并渲染起点/中点；范围截断等调整记录在 `.report.json` 的 `normalizations`，检查报告后再看多个时间点的预览。不覆盖输入文件；执行期间不上传作品。该流程提供可编辑作品，不承诺自动转换成游戏Shader。
+
+## 动画、检查与交付
+
+- 从 schema 的 `nativeActions.animationTemplates` 查询模板。上例用 `shock` 展开环形，用 `impact` 让闪电快速亮起。模板替换同路径轨道，保留半径等其他轨道。`charge` 与 `afterglow` 也可控制不透明度。模板目标必须是非根节点。
+- `seconds` 设置动画周期，`exportSeconds` 设置录制时长，建议明确写入两者。1.6 秒、30 FPS、`loopExport:false` 含结束帧共 49 帧。单帧 512 × 512，7 列 × 7 行得到 3584 × 3584 图集。开启循环导出后省去结束帧，最后一格留空，播放时跳过。
+- 在 `energy-brief.json` 中查看可选的 `nodes[].base.markers` 和 `nodes[].base.groupControls`。模板只创建轨道。添加节奏标记或组合联动可通过网页，或在 `pack` 前按[字段示例](skills/texture-forge-author/references/offline-projects.md)编辑解包后的原生文档。打包后核对节点 ID、轨道与绑定目标。
+- `project check` 按秒取样生成参考图。正式序列与图集可在网页打开工程后从[导出窗口](docs/08-export.md)生成，或使用已连接的 [MCP 导出作业](docs/mcp-capabilities.md)。网页还提供排布建议、逐通道查看、接缝与跳帧检查、Unity 提示和可选图集 JSON。CLI 没有图集导出命令。网页 A/B 对照、场景背景与粒子模拟不写入成品。
 
 ## 单独创作公式或生成器
 

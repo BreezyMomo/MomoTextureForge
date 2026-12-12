@@ -19,7 +19,10 @@ test('workspace transactions preserve panels, resize and restore complete named 
 });
 test('workspace edits reject stale revisions and leave canvas/history outside the transaction',async()=>{
  let settings=sanitizeLayoutSettings(null);const run=createLiveAuthoring({getProject:()=>{throw Error('Canvas must not be accessed');},getWorkspace:()=>structuredClone(settings),controlWorkspace:ops=>{settings=workspaceActions(settings,ops);}});
- const first=await run('workspace-state');const next=await run('workspace-edit',{expectedWorkspaceRevision:first.revision,operations:[{action:'preset',preset:'focus'}]});assert.notEqual(next.revision,first.revision);
+ const first=await run('workspace-state');
+ assert.ok(first.presets.includes('studio'));
+ for(const preset of first.presets)assert.doesNotThrow(()=>workspaceActions(first.settings,[{action:'preset',preset}]));
+ const next=await run('workspace-edit',{expectedWorkspaceRevision:first.revision,operations:[{action:'preset',preset:'focus'}]});assert.notEqual(next.revision,first.revision);
  await assert.rejects(run('workspace-edit',{expectedWorkspaceRevision:first.revision,operations:[{action:'preset',preset:'default'}]}));
  await assert.rejects(run('workspace-edit',{expectedWorkspaceRevision:next.revision,operations:[{action:'preset',preset:'default'}]},()=>false));assert.deepEqual(settings,next.settings);
 });

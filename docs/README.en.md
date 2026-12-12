@@ -13,6 +13,8 @@ Start with Quick start, then consult individual chapters as needed. Screenshots 
 | Workflow | Start here |
 | --- | --- |
 | Create in the editor | [Quick start](01-quick-start.en.md), then find controls/workflows below |
+| Study an animated ability | Open [Crystal shards or the shield](13-effect-presets.en.md#complete-ability-effects) in the [VFX workspace](11-workspace-layout.en.md), then edit [markers and keyframes](06-animation.en.md) |
+| Review an effect for delivery | [Test overlap, particles, trails and dissolve](07-normal-and-material.en.md#6-effect-tests), then check [loops and seams](08-export.en.md#check-animation-loops-and-tile-seams) and the atlas budget |
 | Ask AI to create or read work | [Three-step AI connection](10-ai-and-help.en.md); supplied project ZIPs can use [offline tools](../AI_AUTHORING_CLI.en.md) |
 | Develop the tool or extend Shaders | [Development entry points](development.en.md), [Shader responsibilities](../skills/texture-forge-author/references/shader-architecture.en.md) and [MCP capabilities](mcp-capabilities.en.md) |
 

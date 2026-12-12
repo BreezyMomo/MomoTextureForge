@@ -70,7 +70,17 @@ try{
  await library.locator('.graphics-management>summary').click();await library.getByRole('button',{name:'Create resource',exact:true}).click();const creator=page.locator('.resource-create-dialog');await english('create-image', '.resource-create-dialog');
  for(const [index,tab]of [[1,'file'],[2,'formula'],[3,'generator']]){await creator.getByRole('tab').nth(index).click();await page.waitForTimeout(350);await english('create-'+tab,'.resource-create-dialog');}
  await creator.locator('.graphics-close').click();await library.locator('.graphics-close').click();
- await page.locator('#header-help-menu').click();await page.locator('#tool-help').click();for(const b of await page.locator('.user-help-dialog nav button').all()){await b.click();await english('help-'+await b.getAttribute('data-section'),'.user-help-dialog');}await page.locator('.user-help-dialog header button').last().click();
+ await page.locator('#header-help-menu').click();await page.locator('#tool-help').click();
+ const help=page.locator('.user-help-dialog');
+ assert.match(await help.locator('article').innerText(),/Crystal shards/);
+ for(const b of await help.locator('nav button').all()){
+  await b.click();await english('help-'+await b.getAttribute('data-section'),'.user-help-dialog');
+  assert.doesNotMatch(await help.locator('article').innerText(),/<!-- doc-language -->|\*\*|\]\(.+\.md\)/);
+ }
+ await help.locator('input[type=search]').fill('Particles');
+ await help.locator('[data-section=workspace]').click();
+ assert.ok(await help.locator('article').evaluate(el=>el.scrollTop>0),'Help jumps to the first matching passage');
+ await help.locator('header button').last().click();
  await page.locator('#support-project').click();await english('support','.support-dialog');await page.locator('.support-dialog button').click();
  await mkdir(new URL('../test-results/languages/',import.meta.url),{recursive:true});
  // Dropdown labels must stay centered like adjacent buttons at either density.

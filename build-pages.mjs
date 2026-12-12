@@ -39,7 +39,7 @@ const result=await build({...common,entryPoints:{pages:'web/pages.js'},outdir:as
 for(const file of result.outputFiles)add(relative(output,file.path).replaceAll('\\','/'),file.contents);
 const entry=Object.entries(result.metafile.outputs).find(([,value])=>value.entryPoint==='web/pages.js')?.[0];if(!entry)throw Error('Pages entry missing');
 const entryFile=relative(output,join(root,entry)).replaceAll('\\','/');
-const styles=['theme-tokens','style','tree','graphics-workspace','dock-workspace','inspector-color','editor-surfaces','creative-skins','tab-styles','palette-roles','workspace-workflow'];
+const styles=['theme-tokens','style','tree','graphics-workspace','dock-workspace','inspector-color','effect-lab','editor-surfaces','creative-skins','tab-styles','palette-roles','workspace-workflow','export-review','library-review','studio-layout'];
 const css=await build({...common,stdin:{contents:(await Promise.all(styles.map(name=>readEditorStyle(name+'.css')))).join('\n'),loader:'css',resolveDir:web}});
 const cssFile=named('editor','css',css.outputFiles[0].contents);
 const policy="default-src 'none'; script-src 'self' 'unsafe-inline' https://hm.baidu.com https://stats.breezymomo.com/momo-pages-analytics.js https://stats.breezymomo.com/script.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src https: http:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'";

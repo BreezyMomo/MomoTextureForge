@@ -4,7 +4,11 @@
 [简体中文](ai-context.md) · [English](ai-context.en.md)
 <!-- /doc-language -->
 
-This Skill carries no fixed catalog. Analyze required geometry, texture and composition first. When specific resources are needed, ask the user to export an AI graphics catalog from Graphics library using selected resources/current results, then copy/download its JSON. Clear filters to export the whole available catalog.
+For workflow, troubleshooting or example questions, use the relevant guide directly. If recommendations require actual graphics or parameter ranges and no suitable catalog has been supplied, guide the user through these steps.
+
+1. Open **Graphics library → Manage** in the sidebar. Search using space-separated terms, narrow by category and source, and select relevant resources if needed.
+2. Expand **Manage resources → Export AI graphics catalog** and choose **Selected resources** or **Current results**. For a full catalog, clear manager search and filters before choosing Current results. The toolbar **AI tools** panel also offers catalog export.
+3. Ask the user to generate the catalog and share the text or downloaded JSON. It covers manager resources. For example projects surfaced by sidebar search, see [recipes](recipes.en.md).
 
 `schema: momo.ai-library-context/v1` is advisory context, not an importable resource:
 

@@ -60,7 +60,11 @@ try{
   await dialog.locator('[data-skill=author]').uncheck();
   for(const kind of ['author','effects']){
    const row=dialog.locator('.ai-tools-skill-row:has([data-skill='+kind+'])');assert.equal(await row.locator('#download-'+kind+'-skill').count(),1);
-   const checked=await row.locator('input').isChecked(),download=page.waitForEvent('download');await row.locator('button').click();const zip=await download,zipFile=resolve(out,kind+'-'+(built?'built':'source')+'.zip');await zip.saveAs(zipFile);assert.ok((await decodeZIP(await readFile(zipFile))).has('texture-forge-'+kind+'/SKILL.md'));assert.equal(await row.locator('input').isChecked(),checked);
+   const checked=await row.locator('input').isChecked(),download=page.waitForEvent('download');await row.locator('button').click();const zip=await download,zipFile=resolve(out,kind+'-'+(built?'built':'source')+'.zip');await zip.saveAs(zipFile);
+   const bytes=await readFile(zipFile);
+   assert.ok((await decodeZIP(bytes)).has('texture-forge-'+kind+'/SKILL.md'));
+   if(built)assert.ok(bytes.equals(await readFile(resolve('dist',kind==='author'?'texture-forge-ai-skill.zip':'texture-forge-effects-skill.zip'))),'Hosted download differs from '+kind+' kit');
+   assert.equal(await row.locator('input').isChecked(),checked);
   }
   await dialog.locator('[data-start-prompt]').focus();await page.keyboard.press('Tab');assert.equal(await dialog.locator('[data-start-copy]').evaluate(e=>e===document.activeElement),true);await page.keyboard.press('Tab');assert.equal(await dialog.locator('[data-connection-open]').evaluate(e=>e===document.activeElement),true);
   for(const width of [1440,768,390]){await page.setViewportSize({width,height:1000});const measured=await dialog.evaluate(d=>({width:d.getBoundingClientRect().width,scroll:d.scrollWidth,client:d.clientWidth,bad:[...d.querySelectorAll('button,input,select,textarea')].filter(e=>e.checkVisibility()).some(e=>{const r=e.getBoundingClientRect(),p=d.getBoundingClientRect();return r.left<p.left-1||r.right>p.right+1;})}));assert.ok(measured.width<=width-16);assert.ok(measured.scroll<=measured.client+1);assert.equal(measured.bad,false);for(const step of ['install','start','configure']){const section=dialog.locator('[data-step='+step+']');assert.equal(await section.isVisible(),true);await section.locator('h3').scrollIntoViewIfNeeded();}}

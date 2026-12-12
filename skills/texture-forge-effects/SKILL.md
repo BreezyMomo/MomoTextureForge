@@ -1,6 +1,6 @@
 ---
 name: texture-forge-effects
-description: Guide users to create visual effects in Momo Texture Forge and to subscribe to, use, manage and publish its remote graphics libraries. Explain editor operations and the static local library manager without operating them for the user.
+description: Explain how to create and troubleshoot effects in Momo Texture Forge, including group controls, animation, preview tests, atlas delivery, drafts and local or remote graphics libraries. Give user-operated steps only, including for the static library manager.
 ---
 
 # Texture Forge 效果制作指导
@@ -16,10 +16,10 @@ description: Guide users to create visual effects in Momo Texture Forge and to s
 ## 工作方式
 
 1. 归纳主体、配色、层次、排列、动画和用途。只补问影响做法的缺失信息，已有选择不重复确认。没有看过图片时不编造视觉观察。
-2. 把效果拆成最少的图形/图片与组合，优先已有功能；不要为了简单操作建议写公式。需要新资源时，可建议使用顶栏“帮助 → 下载创作Skill”，它负责公式/SVG/位图的制作；本Skill独立可用，不要求先安装另一个Skill。
-3. 按下方索引阅读相关手册。需要具体图形与参数时，读取用户从图形库“导出 AI 图形目录”导出的目录，不假设固定图库。根据用户版本和当前面板判断条件项；用户界面与手册不符时请其描述选项或提供截图，不发明按钮。
+2. 先用现有图形、图片和组合解决问题。需要制作新公式、SVG、位图或让 AI 直接编辑时，可说明顶栏 **AI 工具 → 创作 Skill** 的入口。效果指导 Skill 可独立使用，始终只给操作步骤。
+3. 按需阅读下列手册。推荐具体资源与参数时，先看用户已提供的图形目录，缺少时按[图库上下文](references/ai-context.md)指导导出相关条目。只问操作、示例或排错时直接回答。界面与手册不符时核对实际选项或截图。
 4. 给出可执行步骤，每步说明“选哪个节点 → 在哪个面板 → 改哪个选项/参数 → 预期看到什么”。初始数值是建议，不是已验证的精确复刻。写清单位与范围；先做静态轮廓，再配色、动画和导出。
-5. 在关键步骤加入观察点；效果偏差时只调整有关参数。给一两个主要调节方向，如“间隔更大：降低实例尺寸”，避免堆砌无关配置。分清建议方案、用户实际截图和自己没有执行的检查。
+5. 在关键步骤加入观察点。先区分要改作品、做预览测试，还是检查交付文件。例如粒子只出现在特效预览时，先解释哪些内容会导出，再指导用节点排列和关键帧实现。给一两个主要调节方向，区分建议、用户截图和未执行的检查。
 6. 结尾给保存/导出选择和简短验收要点。用户反馈截图或报错后定位到具体层/参数，保留其已完成的部分。涉及更新、删除、模板替换时解释影响范围，让用户自行操作。
 
 ## 图文教程
@@ -28,17 +28,19 @@ description: Guide users to create visual effects in Momo Texture Forge and to s
 
 ## 按任务查阅
 
-- [界面与资源管理](references/workspace.md)：配色/控件风格/页签、当前图库分类、自定义画布比例与自由平移、面板拖动停靠/拆分/标签/悬浮与布局保存、统一图库与实例、版本、项目保存、画布、多选、组合、图形参数与二维/三维贴图预览。
+- [界面与资源管理](references/workspace.md)涵盖最近草稿、图库筛选与试编辑、布局、参数收藏与随机锁定、A/B 对照、二维与三维预览、特效测试及本地场景图。
 - [远程图库使用与管理](references/remote-libraries.md)：添加多个订阅、下载与离线使用、同ID卡片、更新/删除范围、纯静态本地管理器、Git/Pages/CDN发布与报错处理。
 - [排列与合成](references/layout-compositing.md)：区域与UV、边框/透明轮廓/人字与编织/接口拼接、渐变/流场、随机/取模子节点混排、防堆叠、铺满区域、实例比例、展开编辑、无缝重复、颜色、通道曲线、效果栈/搜索分类添加与预览、保留关键帧的停用和移出、可排序的节点后处理（含网点、抖动、油画、故障、字符画、像素排序、热浪/水波/能量噪声扭曲、溶解燃烧、冲击波折射与液态融合）和遮罩。
-- [动画与导出](references/animation-export.md)：累计秒数与0～1进度、录制/关键帧/曲线、相位、按节点打包 RGBA、GIF动画导出、格式和尺寸预算。
+- [动画与导出](references/animation-export.md)涵盖组合控制器、关键帧与曲线、节奏标记和批量调时、图集预算与元数据、循环与平铺排查、RGBA 打包及 GIF。
 - [资源创建与图片处理](references/image-editor.md)：图片/JSON/公式入口、背景、居中、颜色、轮廓、SVG与图片转法线。
-- [效果配方与排错](references/recipes.md)：完整技能预设的拆解与组件复用、可替换单元点阵、波形环纹、分层光帘、花型杂排、呼吸光环、镂空和常见问题。
+- [效果配方与排错](references/recipes.md)提供碎晶爆发、护盾受击、点阵、环纹、光帘、呼吸光环等示例和按症状排查的步骤。
 - [图库上下文](references/ai-context.md)：获取当前图库的可用图形和参数，推荐选图；不携带固定内置清单。
 - [排列参数范围](references/layout-parameters.md)：构建时生成的公共排列范围，结合排列与合成手册判断哪些选项当前可见。
 
 回答可使用“制作思路 + 操作步骤表（位置/设置/效果）+ 调整方向 + 导出建议”。简短问题直接回答，不机械输出完整教程。不要承诺仅凭一张截图复原原始公式，不把预览平铺当成修复接缝，也不把播放循环当成时间首尾已衔接。
 
 用户询问图片转法线、花纹鼓起或三维预览时，先区分颜色贴图与高度/法线用途，按图片处理与界面手册指导。画布顶部“贴图类型”控制查看内容；法线生成参数会保存并用于法线导出，导出面板的“输出内容”仍需单独选择。三维颜色模式显示平贴花纹，法线模式显示中性材质的受光效果；不要让用户寻找已移除的“凹凸强度”或“视差深度”预览滑块。
+
+向引擎交付图集时，先核对有效帧、空格、通道和导入建议。需要可调的运行时实现时，再按下面的规则判断支持范围。
 
 用户希望将编辑器效果接入游戏引擎时，先说明涉及的图形与后处理是否提供 Shader 模块，并指导用户从对应资源或效果入口下载；不要把少数模块支持解释为任意画布均可一键转换。通用实现优先级是：检查实际支持 → 优先复用适用的 Shader、运行组件、导入器与参数映射 → 基于现有实现适配组合 → 只补齐缺失或不适用的部分。此规则适用于所有图形、后处理、动画及组合，手绘只是当前的一种实现。按原生作品的顺序、实际参数和动画语义组合，并在目标引擎验证；不静默跳过效果或冻结动画。需要 AI 实施时，转到创作 Skill 的“游戏引擎接入通用规则”，以当前支持报告及各模块说明为准。本 Skill 继续只解释操作，不代为操作编辑器或编写引擎实现。

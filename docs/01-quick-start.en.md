@@ -8,7 +8,7 @@
 
 ## 1. Open the editor
 
-Visit the [online editor](https://breezymomo.github.io/MomoTextureForge/). See [Development and deployment](development.en.md) for local/offline use. A first visit starts with an empty canvas. To explore a prepared scene, download the [summoning-circle example](examples/summoning-circle.json) and use **File → Open project**.
+Visit the [online editor](https://breezymomo.github.io/MomoTextureForge/). See [Development and deployment](development.en.md) for local/offline use. On your first visit, pick a starter in the middle of the canvas to explore an editable example copy. Choose **Start blank** to dismiss the starters and add graphics from the library. To explore a prepared scene, download the [summoning-circle example](examples/summoning-circle.json) and use **File → Open project**.
 
 ![Nodes, canvas and inspector](images/en/workspace.png)
 
@@ -84,11 +84,13 @@ For an existing custom ratio, click the adjacent edit button or choose **Custom�
 - **File → Share configuration** can create a link for simple built-in canvases. Custom dependencies or offline use fall back to a project file.
 - **Export…** produces full-canvas images and atlases. See [Export](08-export.en.md) for format differences.
 
-Drafts are autosaved in browser storage, but other browsers, ports and origins do not share them automatically. Save important canvases as project files.
+**File → Recent drafts** lists canvases and example copies by save time. Use the thumbnail and timestamp to choose a draft. Editing the same draft in another tab keeps a separate copy. Deleting a draft requires confirmation and leaves downloaded projects and library files intact.
+
+Reloading a tab prioritizes its own draft. A fresh editor opens the latest regular canvas, even after you edit an example. Drafts belong to this browser and site. Clearing site data removes them, so save important canvases as project files.
 
 ## 5. Practice with composition examples
 
-Open **Examples** to generate 44 compositions and material presets: nine VFX studies, four UI backgrounds, fourteen new-arrangement demonstrations, two material presets and fifteen composition exercises, including a hand-drawn heart and a comparison of all hand-drawn fill styles. Filter by category. Each card explains its construction; **Edit on canvas** opens an independent canvas whose tree can be explored layer by layer. See [Ability, ring and curtain presets](13-effect-presets.en.md) for the four complete ability effects, replaceable-unit array, rings/glow and layered curtains.
+Open **Examples** to browse VFX, UI backgrounds, arrangements, material presets and composition exercises. Filter by category. Each card explains its construction; **Edit on canvas** opens an independent canvas whose tree can be explored layer by layer. See [Ability, ring and curtain presets](13-effect-presets.en.md) for complete ability effects, replaceable-unit array, rings/glow and layered curtains.
 
 Puzzle examples show cell spacing, overflow tabs, flat outside borders and per-piece colors. Content-boundary and cross-cell examples demonstrate overflow handling.
 

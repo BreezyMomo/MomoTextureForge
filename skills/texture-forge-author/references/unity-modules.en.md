@@ -10,7 +10,7 @@ A graphic's Unity module is its adjustable target-engine implementation, for use
 
 Native project and graphic-resource ZIPs carry supplied Shader/HLSL sources, parameter mappings, importers and dependencies. Graphic files are under `shaders/resource-hash/`; used postprocesses are under `engine-shaders/effects/effect-id/`. Resource descriptors referenced by `manifest.json` identify exact paths. Resource integrity covers these files. Renaming preserves implementation binding; algorithm changes invalidate old bindings.
 
-The composition/handdrawn Shader download's `source-project.zip` contains the main canvas and its dependencies, without copying the editor's entire graphic list. `source.archiveSHA256` identifies the incoming snapshot (or the packaged reference when no snapshot was supplied); `packagedArchiveSHA256` verifies the packaged reference. Native project saves still preserve their graphic list.
+The composition/handdrawn Shader download's `source-project.zip` contains the main canvas and its dependencies, without copying the entire personal library. `source.archiveSHA256` identifies the incoming snapshot (or the packaged reference when no snapshot was supplied); `packagedArchiveSHA256` verifies the packaged reference. File → Save project in the web editor also packages only the resources used in that work. Back up the current library folder or export resource packs separately.
 
 Extract supplied sources without a browser:
 

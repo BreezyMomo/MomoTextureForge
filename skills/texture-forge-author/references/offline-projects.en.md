@@ -21,7 +21,7 @@ Read the real catalog and select graphics for the task; do not maintain a fixed 
 
 ## Authoring recipes
 
-[example.project.json](example.project.json) uses adjacent generator and SVG files. Top-level structure:
+[example.project.json](example.project.json) uses adjacent generator and SVG files. The simplified recipe below only needs [example.generator.json](example.generator.json) in the same directory.
 
 ```json
 {
@@ -29,7 +29,7 @@ Read the real catalog and select graphics for the task; do not maintain a fixed 
   "name": "My editable effect",
   "canvas": {"ratio": 1.5},
   "output": {"seconds": 2, "exportSeconds": 2, "width": 768, "height": 512},
-  "resources": [{"id": "glow", "file": "glow.generator.json"}],
+  "resources": [{"id": "glow", "file": "example.generator.json"}],
   "operations": [
     {"op": "add-node", "id": "effect", "kind": "group", "name": "Effect"},
     {"op": "add-node", "id": "ring", "parent": "effect", "graphic": "glow", "parameters": {"radius": 0.65}, "values": {"color": {"mode": "preserve"}}},
@@ -58,6 +58,16 @@ Node references use explicit IDs; `@root` refers to the canvas container. New no
 - `add-component`: `id/parent/resource/name/values/index`, instantiating an imported component or whole project as an editable subtree with fresh descendant IDs, without baking it to an image.
 
 Every operation passes through the same editor model validator. Engine changes to ranges, defaults, formatting or discrete values appear in report `normalizations`, including operation index, path, requested and stored values. Read them; do not claim normalized data stayed byte-identical. Creation/packing compiles every dependency, including hidden graphics and density inputs, and renders composition start/midpoint samples. Inspect `project check` images separately for visual acceptance.
+
+## Animation templates and project metadata
+
+Read `nativeActions.animationTemplates` from `schema`. The operation `{"op":"animation-template","node":"ring","template":"shock"}` enables animation on a non-root node and replaces matching tracks while preserving unrelated ones. `charge`, `impact` and `afterglow` write opacity envelopes based on the base opacity. `shock` also expands from zero to the base width and height. To retain particular keys, read the track first and use `edit-keys` or `set-track`. Templates do not create beat markers.
+
+In the web editor, use the VFX workspace for beats and Link child properties on a regular group for bindings. Alternatively, `unpack` as shown below, edit the native `project.root` tree and `pack` it again. Neither metadata type has a dedicated recipe operation. Do not assume `patch-node` can add these optional fields to fresh nodes.
+
+- A node's `markers` can be `[{"beat":"charge","at":0},{"beat":"burst","at":0.1},{"beat":"impact","at":0.25},{"beat":"decay","at":0.7}]`. Each beat occurs at most once. `at` is normalized progress in that scope from 0 to 1. Markers provide navigation and leave keyframes in place.
+- On the `badge` group in the full [example.project.json](example.project.json), set `groupControls` to `[{"kind":"value","name":"Intensity","targets":[{"id":"ring","key":"opacity","from":0,"to":1},{"id":"lightning","key":"opacity","from":0.25,"to":1}]}]`. Reference actual descendants, each at most once per binding. Value targets need a supported field and range. Use `variable:variableName` for numeric graphic parameters. Targets for `point` and `color` only need an `id`. The canvas root discards group controls.
+- Bindings describe editor links. Operating a control writes child properties or tracks. If a node ID changes, update its targets too. After packing, run `project inspect` and verify `nodes[].base.markers`, `nodes[].base.groupControls` and target tracks. Normalization can discard invalid or stale bindings. See [delivery checks](project-tools.en.md).
 
 ## Revision and two-way handoff
 

@@ -55,7 +55,7 @@ node scripts/texforge.mjs mcp
 
 ## 页面、权限与生命周期
 
-- 每个标签页必须由用户主动 **连接当前页面**。未开启的页面不会被发现或读取，服务也不会交出整个用户图库。
+- 每个标签页必须由用户主动 **连接当前页面**。服务只发现并读取已接入页面。主画布快照仅包含作品和依赖，图库查询使用专用接口，只查任务所需范围。
 - **断开当前页面** 仅撤销该页面及其快照句柄；其他页面和 Agent 继续可用。关闭连接面板保持连接，关闭 Agent 不撤销网页。
 - 刷新或关闭网页结束该页面共享，再次开启获得新的页面 ID。网页被后台冻结、休眠或网络中断时，心跳停止约 45 秒后过期；重新开启即可。不会自动接入其他标签页。
 - 服务仅监听 127.0.0.1，并检查 Host、Origin、页面独立令牌和 Agent 授权头。默认允许正式网站 `https://breezymomo.github.io` 与回环 HTTP/HTTPS 页面；其他部署通过可重复的 `--origin https://editor.example.com` 显式添加，不带路径。file: 页面的空来源不允许接入。
@@ -64,12 +64,12 @@ node scripts/texforge.mjs mcp
 
 ## 工具与版本一致性
 
-- `forge_catalog`：传 `pageId` 查询该页面已注册的实际图形与图形列表组件。支持 `query`、`offset`、`limit`（1–100，默认 30）；指定 `graphic` 返回完整定义、参数与 GLSL。查询范围不是浏览器完整图库，不会触发外部下载。
+- `forge_catalog`：传 `pageId` 查询该页面已注册的实际图形与统一图库组件。支持 `query`、`offset`、`limit`（1–100，默认 30）；指定 `graphic` 返回完整定义、参数与 GLSL。查询范围不是浏览器完整图库，不会触发外部下载。
 - `forge_schema`：传 `pageId` 读取网页支持的配方操作、原生字段、后处理参数与动画规则，避免猜测字段。
-- `forge_edit`：传新鲜的 `snapshotId` 与 `recipe`，在对应页面原子执行为一次可撤销修改。默认 `mode: edit` 编辑当前画布；只有用户要求新作品才使用 `mode: create` 替换画布。无效配方不部分提交，画布已变化则报冲突。当前不接受 `recipe.resources` 文件导入，图形必须已加载，组件使用图形列表 ID。
+- `forge_edit`：传新鲜的 `snapshotId` 与 `recipe`，在对应页面原子执行为一次可撤销修改。默认 `mode: edit` 编辑当前画布；只有用户要求新作品才使用 `mode: create` 替换画布。无效配方不部分提交，画布已变化则报冲突。当前不接受 `recipe.resources` 文件导入，图形必须已加载，组合使用返回的 `components[].id`。
 - `forge_pages`：发现用户开启的页面，返回名称、来源、页面 ID 和连接时间。
 - `forge_status`：列出页面与当前可查询的快照。
-- `forge_capture`：必须传 `pageId`，读取完整主画布并保存原生 ZIP、效果说明和快照元数据。包含图形／生成器源码、图片、遮罩、排列、关键帧与效果顺序；处于图形或组件预览时须先返回主画布。
+- `forge_capture`：捕获主画布时传 `pageId`，读取完整主画布并保存原生 ZIP、效果说明和快照元数据。包含图形／生成器源码、图片、遮罩、排列、关键帧与效果顺序；试编辑期间要读取主画布须先返回，读取试编辑稿则传 `context:"component"`。
 - `forge_inspect`：传 `snapshotId` 读取节点树和资源概要；附加 `nodeId` 读取原生参数、轨道、效果和求值样本。时间为秒，最多八个。
 - `forge_resource`：读取同一快照中 `resourceId` 对应的实际定义、GLSL 与公共库，保留署名和许可；图片保存原始字节，PNG/JPEG/WebP 同时返回图像内容，SVG 返回源码文件。
 - `forge_render`：使用同一 `snapshotId` 生成联系表和 PNG。时间为秒，默认取周期的 0、1/4、1/2、3/4；最长边 16–1024，默认 256。支持 color/alpha/height/normal/rgba。`nodeId` 为单独预览，不含祖先与兄弟；`beforeEffect` 必须指定节点，跳过该节点的目标效果及后续效果。alpha 将覆盖率写入 RGB、A=1，遮罩按非 sRGB 红色通道读取。
@@ -101,7 +101,7 @@ MCP 参数成员与数组元素总数最多 65,536，HTTP JSON 请求体上限 1
 
 `forge_library({pageId,query?,source?,sourceId?,kind?,offset?,limit?})` 查询完整内置／本地图库及已缓存的远程目录与下载；source 为 all/builtin/local/remote/downloaded，kind 为 all/formula/generator/image/composition，limit 为1～100。保留同ID不同来源与版本的 key，并报告内容冲突。用返回的准确 key 调用 `forge_library({pageId,key})` 读取资源及依赖参数元数据。远程资源未下载时明确返回 detailsUnavailable，不猜参数。
 
-`forge_library_export({pageId,key})` 将一个内置、本地或已下载远程资源导出为正式原生资源ZIP，返回 MCP 主机文件路径和SHA-256。上述操作不刷新订阅、不下载外部资源、不加入图形列表，也不改变画布。资源创作、导入和备份恢复仍需相应的专用入口；这两个工具不代表全部图库编辑功能。
+`forge_library_export({pageId,key})` 将一个内置、本地或已下载远程资源导出为正式原生资源ZIP，返回 MCP 主机文件路径和SHA-256。上述操作不刷新订阅、不下载外部资源、不新增个人资源，也不改变画布。资源创作、导入和备份恢复仍需相应的专用入口；这两个工具不代表全部图库编辑功能。
 
 `forge_library({pageId,key,includeSource:true})` 额外返回可用资源的完整原生 asset、GLSL 和公共库文本，保留署名许可；图片数据可能较大。编辑已有资源前先读真实源码。
 
@@ -113,7 +113,7 @@ MCP 参数成员与数组元素总数最多 65,536，HTTP JSON 请求体上限 1
 
 - `forge_editor_state({pageId})`：读取选择、播放、预览与历史状态，不改变当前选择。`history.revision` 是撤销栈版本。
 - `forge_history({snapshotId,action,expectedHistoryRevision})`：`action` 为 `undo` 或 `redo`，使用当前快照及刚读到的历史版本。画布或历史发生变化时拒绝执行；成功后重新 capture。
-- `forge_project_open({snapshotId,inputFile})`：从 MCP 主机绝对路径打开原生 ZIP（最大64 MiB）或 JSON（最大4,000,000字节），按内容识别格式。替换画布但保留个人图形列表，作为一次撤销操作；校验失败不替换当前作品。ZIP 保留打包依赖，JSON 不能携带额外资源。只用于用户要求打开的项目。
+- `forge_project_open({snapshotId,inputFile})`：从 MCP 主机绝对路径打开原生 ZIP（最大64 MiB）或 JSON（最大4,000,000字节），按内容识别格式。替换画布但保留个人图库，作为一次撤销操作；校验失败不替换当前作品。ZIP 保留打包依赖，JSON 不能携带额外资源。只用于用户要求打开的项目。
 - `forge_project_save({snapshotId,outputFile?,overwrite?})`：保存指定快照的原生 ZIP；省略路径返回已有快照文件。目标路径须为 MCP 主机绝对路径，默认拒绝覆盖已有文件；用户要求覆盖时传 `overwrite:true`。
 
 打开项目返回 `persisted:false` 表示画布已替换但依赖持久化失败，读取 `persistenceError`，不要重复导入来试探。安装新版文件后需要重启 MCP 服务，刷新网页并重新连接，客户端也须刷新工具列表；只重装 Skill 不会替换正在运行的代码。
@@ -155,11 +155,15 @@ MCP 参数成员与数组元素总数最多 65,536，HTTP JSON 请求体上限 1
 
 `forge_export_job({jobId,action?:status|cancel})` 读取进度、错误或完成文件；完成返回主机绝对路径、SHA-256、源快照版本和格式信息。取消会终止隔离渲染环境及worker，当前作品与播放进度不变。最多4个排队／运行作业，单文件64 MiB，原生帧数／像素／精度预算继续生效。不要忙轮询；导出成功仍需按目标格式检查文件和画面。
 
+例如通过 `forge_edit` 的操作 `{"op":"set-project","output":{"seconds":1.6,"exportSeconds":1.6,"fps":30,"columns":7,"loopExport":false}}` 设置 1.6 秒的单次特效。取得新快照后先用 `forge_inspect` 核对 `output`，再以 `format:"atlas"` 开始作业。此时 48 个间隔加结束帧共 49 帧，7 列 × 7 行。改为循环导出会省去结束帧，末格留空。作业的 `seconds` 参数不能覆盖序列时长。
+
+网页的图集排布建议、显存估算、RGBA 逐通道查看、接缝慢放与热图、跳帧定位、Unity 导入提示和可选 `momo.texture-atlas/v1` JSON 没有对应的导出作业选项。需要正式元数据时用网页“导出…”。仅需排查时，可在同一快照用 `forge_render` 比较边界及相邻秒数，再按 `nodeId` 单独渲染候选图层。采样规则见[项目工具](project-tools.md)。
+
 ## 原生编辑动作与预览控制
 
 forge_edit 现有配方还支持以下原生动作，字段与枚举在 forge_schema.nativeActions/operations，均作为一次可撤销配方执行：
 
-- animation-template：node、template（pulse/fade/rotate/pop/slide/uv）；合并模板轨道，保留无关轨道。
+- `animation-template` 传 `node` 和 `template`。从 `forge_schema` 返回的 `nativeActions.animationTemplates` 选择模板。`pulse/fade/rotate/pop/slide/uv` 之外，`charge/impact/afterglow` 写不透明度轨道，`shock` 还会写宽高。仅用于非根节点，替换同路径轨道，保留其余轨道。
 - record-key：node、path或parameter、time、value；按轨道现有add/multiply模式编码。convert-track：node、path或parameter、mode，转换数值并保留实际动画值。
 - edit-keys：edits数组，条目为id/path/from/to/value/remove/segment。移动传from/to，复制传to/value，删除传from/remove:true；碰撞整批拒绝。
 - bezier-edit：node、kind（shape/layout）、action（split/extend/remove/move）。split传segment和可选t；remove传锚点index；move传点index/x/y并带动相邻控制柄。有坐标轨道时明确拒绝，以免破坏动画拓扑。
@@ -175,7 +179,9 @@ forge_edit 现有配方还支持以下原生动作，字段与枚举在 forge_sc
 
 ## 示例、分享与预览偏好
 
-`forge_examples({pageId})` 查询内置组合示例，以返回的稳定 id 调用 `forge_example_open({snapshotId,id})`，一次可撤销替换主画布，保留个人列表。只有任务要求替换画布时才使用。
+`forge_examples({pageId})` 查询内置组合示例，以返回的稳定 id 调用 `forge_example_open({snapshotId,id})`，一次可撤销替换主画布，保留个人图库。只有任务要求替换画布时才使用。
+
+以“冰霜新星 · 碎晶”为例，先确认 `examples.frostCrystals.name` 在返回值中。打开后重新捕获，用 `forge_inspect({snapshotId})` 找到 `parent:null` 的实际根节点 ID，再传该 `nodeId` 查询 `node.base.markers`。首轮蓄力、爆发、命中、消散对应第 0、4、12、32 帧（从零起）。使用 `forge_render({snapshotId,times:[0,0.133333,0.4,1.066667,1.6]})` 检查节奏和结束帧。移交可编辑作品时调用 `forge_project_save`。
 
 `forge_project_share({snapshotId})` 返回当前作品配置链接，不上传或写剪贴板。自定义依赖、file 页面或超过 100000 UTF-8 字节返回不可用原因及 `forge_project_save` 替代入口。localhost 链接不能被另一台电脑直接访问；可保留片段改用接收者的编辑器地址。
 
@@ -185,19 +191,23 @@ forge_edit 现有配方还支持以下原生动作，字段与枚举在 forge_sc
 
 `forge_workspace({pageId})` 返回 current/named 布局、分隔与浮动窗口 ID、支持的面板与预设，以及独立 revision。`forge_workspace_edit({pageId,expectedWorkspaceRevision,operations})` 原子执行 preset/show/hide/activate/dock/float/resize/move-float/save/load/delete/restore。rect 的 x/y/w/h 为相对工作区比例；save 同名需 overwrite:true，最多12套。restore 接受之前读回的完整 settings，便于恢复测试环境。布局改变不修改画布或历史；拒绝过期布局版本。
 
+需要切到“特效动画工作区”时，先确认 `presets` 包含 `studio`，再传 `operations:[{"action":"preset","preset":"studio"}]`。旧版未列出时先核对网页版本。二维 A/B 对照、最近草稿恢复、用途筛选和参数搜索请在网页操作。A 是页面内的参考，保存和导出使用当前作品 B。
+
 ## 组件试编辑与真实预览图
 
 `forge_component({pageId})` 读试编辑会话及 revision，`forge_component_edit({pageId,expectedSessionRevision,action,...})` 支持 open（统一图库 entryId）、edit（原生 recipe）、reset、undo/redo、return 和 insert（返回主画布并插入独立实例）。save 将试编辑结果另存为本地图库新资源；update 发布个人原件的下一版本；undo-update 将更新前的内容再次发布为新版本，保留磁盘上的已发布版本。save/update/undo-update 要求网页已绑定图库文件夹并具有写权限；内置或远程资源的修改使用 save 另存。普通 undo/redo 只改变试编辑草稿，不能回滚图库。已有画布实例保持独立。
 
 试编辑打开时默认 `forge_capture` 拒绝；使用 `forge_capture({pageId,context:'component'})` 取得草稿快照以 inspect/render/export/save。该快照不能授权主画布编辑，试编辑写入仍使用会话 revision。返回主画布后重新 capture。
 
-`forge_preview_capture({pageId})` 返回当前原生视图的实际 PNG：二维画面、三维相机和材质，或特效背景/透明与相加比较的最多四张图。返回设置、源作品版本及主机文件路径和 SHA。先用 editor_control 选择预览模式；捕获不更换模式，不写入作品。此入口适合视觉验收预览偏好；正式作品交付仍用 export。
+`forge_preview_capture({pageId,size?})` 返回当前原生视图的实际 PNG：二维画面、三维相机和材质，或特效背景/透明与相加比较的最多四张图。返回设置、源作品版本及主机文件路径和 SHA。先用 `forge_editor_control` 选择预览模式；捕获不更换模式，不写入作品。此入口适合视觉验收预览偏好；正式作品交付仍用 `forge_export_start`。
+
+例如 `changes:{"preview":{"mode":"effect"},"effect":{"background":"compare","blend":"compare"}}` 对照亮暗背景和透明／相加。特效与材质截图的 `size` 为 128～1024 像素，默认 512。当前 MCP 可设置的特效背景仅有 `dark/light/compare/custom`。本地场景图、固定像素尺寸、重复叠加、粒子发射、曲面拖尾、溶解、模拟 HDR 与泛光在网页“测试设置”中调试，不要给 `changes.effect` 添加这些字段。场景图只留在页面内存，MCP 截图以深色代替，预览设置不烘入导出。
 
 ## 远程订阅与本地下载
 
 `forge_remote({pageId})` 返回订阅配置、目录概况、当前文件夹中已保存的远程资源、destination 和独立 revision，不联网。资源列表仍用 forge_library。`forge_remote_edit` 使用 expectedRemoteRevision 和 add/update/remove/refresh/download/delete-cache；配置用 config。download 明确 sourceId/resourceId，先检查绑定与权限，再保存到当前图库文件夹。delete-cache 保留兼容名称，实际删除当前文件夹资源及其 ZIP、缩略图和历史版本；检查 diskCleanup.complete/failed，处理未完成清理。移除订阅保留磁盘资源，已有画布不变。新订阅默认 autoCheck/autoDownload 为 false；只有用户要求持续更新时启用，自动更新仅针对当前文件夹中已保存的同源资源。只访问用户要求的来源，不上传或删除远程服务器文件。
 
-refresh/download 需要可取消作业时传 background:true，立即返回 jobId；通过 forge_remote_job({pageId,jobId,action:'status'|'cancel'}) 查询或取消。取消中断尚在进行的原生网络请求，已提交的目录或下载不会回滚。普通 SDK 请求中止不等于业务取消。作业最多等待/运行120秒，页面断开也会终止；最多4个待处理作业，保留32条结果。试编辑期间 forge_graphics_list 仍可只读查询个人列表。
+refresh/download 需要可取消作业时传 background:true，立即返回 jobId；通过 forge_remote_job({pageId,jobId,action:'status'|'cancel'}) 查询或取消。取消中断尚在进行的原生网络请求，已提交的目录或下载不会回滚。普通 SDK 请求中止不等于业务取消。作业最多等待/运行120秒，页面断开也会终止；最多4个待处理作业，保留32条结果。试编辑期间 forge_graphics_list 仍可只读查询统一图库。
 
 ## 本机图库目录管理
 
@@ -215,22 +225,24 @@ forge_inspector 返回当前页签、可见模块及作用域、折叠/顺序、
 
 forge_library_export 的 format 可选 zip（默认）、authoring（公式/管线生成器的原生创作JSON）或 catalog（原生AI元数据）。export_batch 支持 zip/catalog。图片、组合和内置程序式生成器仍使用ZIP；不把它们伪装为单公式。目录管理沿用静态图库的base ABI限制，含生成器的正式ZIP应直接导入编辑器。
 
-forge_library_aliases 使用本地资源 key 和最新 expectedLibraryRevision，接受 aliases 与 parameters:[{variable,aliases,options:[{variable,aliases}]}]。语言仅限 forge_schema.aliasLanguages；null删除该语言，未指定和未启用语言保留。以新版原件保存，不更改公式、稳定变量或画布/列表副本。
+forge_library_aliases 使用本地资源 key 和最新 expectedLibraryRevision，接受 aliases 与 parameters:[{variable,aliases,options:[{variable,aliases}]}]。语言仅限 forge_schema.aliasLanguages；null删除该语言，未指定和未启用语言保留。以新版原件保存，不更改公式、稳定变量或已有画布实例。
 
-forge_help(kind:help,language,id?) 返回与界面相同的六章帮助全文和详细教程链接；kind:author/effects 返回网页当前提供的Skill ZIP路径与SHA，不安装、不修改客户端配置。forge_guide 仍提供便携工作流程参考。
+forge_help(kind:help,language,id?) 返回与界面相同的帮助内容和详细教程链接；kind:author/effects 返回网页当前提供的Skill ZIP路径与SHA，不安装、不修改客户端配置。forge_guide 仍提供便携工作流程参考。
 
-forge_list_view 返回个人列表的收藏、最近使用、分类/模式/搜索/显示方式、分组折叠、可见ID和独立revision。forge_list_view_edit 使用 expectedViewRevision 与 changes：mode、categories、query、view、favorites:[{id,favorite}]、groups:[{category,open}]、clearRecent:true，或单独restore前次settings。此偏好独立于作品和列表资源；试编辑可读写。原生浏览/插入自动记录最近使用。
+forge_list_view 返回统一图库的收藏、最近使用、分类/模式/搜索/显示方式、分组折叠、可见ID和独立revision。forge_list_view_edit 使用 expectedViewRevision 与 changes，可设 mode（all/favorites/recent/animated）、categories、query、view、favorites:[{id,favorite}]、groups:[{category,open}]、clearRecent:true，或单独restore前次settings。此偏好独立于作品和列表资源；试编辑可读写。原生浏览/插入自动记录最近使用。
 
 ## 时间轴视图
 
+查看标记和联动要用带实际节点 ID 的 `forge_inspect`。读取 `node.base.markers` 与普通组合的 `node.base.groupControls`。前者在所属作用域内按 0～1 定位，后者指向真实子节点属性。模板和时间轴偏好不会创建这两种元数据。要改它们，可在网页使用“节奏标记”和“设置参数联动”，或通过[离线项目](offline-projects.md)编辑原生文档。修改后重新捕获并核对目标 ID 和实际轨道。
+
 forge_timeline 返回原生时间轴 settings、轨道、进度和独立 revision。forge_timeline_edit 使用 expectedTimelineRevision，支持 scope（节点或@root）、view（keys/curves）、filter（all/selected/animated）、snap（grid/keys/frames/off）、zoom（1..20）、start、selection:[{id,path,time}]、curvePath:{id,path}、folded、extraOpen，或单独 restore 完整settings。非线性映射关键帧须进入节点局部时间；曲线模式会选择对应节点。偏好不改作品或历史，关键帧数据修改仍用 forge_edit 的 edit-keys。播放中先暂停再修改，避免状态变化冲突。列表 presentation.groups 反映实际显示的折叠状态；复制节点/组件继承原生快捷固定偏好。
 
-## 资源草稿与批量加入
+## 资源草稿与批量查询
 
 forge_library_create/update/process_image 支持 previewOnly:true，无需绑定图库，仅验证、打包和渲染草稿，不持久保存；返回 PNG 路径与 SHA。previewTime 为公式累计秒（0..3600，默认0），可重复预览不同时间。metadata 可覆盖 name/category/description，图片同样支持。真正保存时先检查目标网页的文件夹绑定与写权限。要取消草稿直接不保存；文件仍由 Agent 管理。
 
 forge_library_edit_resource 对已有单图形资源使用 key、expectedLibraryRevision、defaults（稳定变量到数值）、metadata、previewOnly、previewTime；默认另存个人资源，update:true 仅更新个人原件。持久保存要求绑定本地图库并有写权限；previewOnly:true 无需绑定。内置程序式生成器保留生成器元数据、参数与专用编辑器，无需转换为公式JSON。不会覆盖内置资源或修改画布实例；保存结果同步显示在两处图库视图。
 
-forge_graphics_list_batch is a compatibility existence check: resources already belong to the unified library, so it returns a completed job with skipped keys and does not create copies.
+`forge_graphics_list_batch` 是兼容接口，只批量确认资源存在。统一图库已有这些资源，调用会返回已完成作业与跳过的键，不创建副本。
 
 长操作在已派发请求的截止时间内维持页面连接；空队列不能无限保活，主动断开仍立即撤销连接。请求超时、断连或取消发生在派发后，结果可能未知：先重新连接并读取对应图库/列表/作品状态，确认是否已提交，再决定是否重试；不要盲目重复导入或创建资源。

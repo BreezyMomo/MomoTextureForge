@@ -1,3 +1,5 @@
+import {sanitizeGroupControls,remapGroupControls} from './group-controls.js';
+import {sanitizeMarkers} from './motion-markers.js';
 import {gifSettings} from './gif-settings.js';
 import {validateEngineShader} from './engine-shader-contract.js';
 import {normalizeDashPattern} from './sketch-options.js';
@@ -34,7 +36,11 @@ export function node(kind='shape',type='Circle'){
 export function project(){const root=node('group');root.name='画布';root.children=[node()];return {schema:TREE_SCHEMA,name:'未命名画布',root,projectResources:[],canvas:{ratio:1},output:{width:512,height:512,mode:'color',alpha:true,depth:8,seconds:3,exportSeconds:3,fps:30,frames:90,columns:8,loopExport:true,gif:gifSettings(),exrZip:true,background:'#000000',normal:3,normalAlgorithm:'sobel',normalFlipX:false,normalFlipY:false,normalInvert:false,normalSmooth:0,channels:[0,2,3,8],channelSources:[null,null,null,null]}};}
 export function walk(root,fn,parent=null,depth=0){fn(root,parent,depth);for(const c of root.children)walk(c,fn,root,depth+1);if(root.mask)walk(root.mask,fn,root,depth+1);}
 export function find(root,id){let found=null;walk(root,(n,p,d)=>{if(n.id===id)found={node:n,parent:p,depth:d};});return found;}
-export function cloneNode(n){const c=structuredClone(n);walk(c,x=>x.id=uid());return c;}
+export function cloneNode(n){
+ const c=structuredClone(n),ids=new Map();
+ walk(c,x=>{const id=uid();ids.set(x.id,id);x.id=id;});
+ walk(c,x=>remapGroupControls(x,ids));return c;
+}
 export function pathGet(n,path){return path.split('.').reduce((x,k)=>x?.[k],n);}
 export function pathSet(n,path,value){const parts=path.split('.');let at=n;for(const k of parts.slice(0,-1))at=at[k];at[parts.at(-1)]=value;}
 export const ANIMATION_ENUMS={boundary:['clip','visible','repeat'],'contour.mode':['none','outline','dilate','erode'],blend:['over','add','max','multiply','subtract','screen','difference','overlay','softlight','dodge','mask','inverseMask'],'transform.fit':['stretch','contain'],'color.mode':['inherit','own','preserve','remap'],'color.fill':['solid','gradient']};
@@ -75,6 +81,7 @@ export function canvasRoot(root){
  // A shape used directly by legacy callers is content, not an editor container.
  if(root.kind!=='group')return {...root,transform:neutral.transform};
  const result={...neutral,id:root.id,name:root.name,children:root.children};
+ if(root.markers?.length)result.markers=root.markers;
  if(typeof root.resourceRef==='string')result.resourceRef=root.resourceRef;
  if(Number.isFinite(root.previewProgress))result.timing={...neutral.timing,frozen:true,at:root.previewProgress};
  return result;
@@ -132,9 +139,12 @@ export function sanitizeTree(raw,{component=false}={}){
    if(type==='number'&&track.segments){const segments={};for(const [t]of clean.keys){const v=track.segments[timeKey(t)];if(!v)continue;segments[timeKey(t)]={ease:['linear','smooth','hold','cubic'].includes(v.ease)?v.ease:'linear'};for(const k of ['in','out'])if(Number.isFinite(v[k]))segments[timeKey(t)][k]=clamp(v[k],-1e6,1e6);}if(Object.keys(segments).length)clean.segments=segments;}
    n.tracks[path]=clean;
   }
+  const markers=sanitizeMarkers(r.markers);if(markers.length)n.markers=markers;
   if(r.children&&!Array.isArray(r.children))throw messageError("ui.invalidChildNodeList");
   if(n.kind==='shape'&&r.children?.length)throw messageError("ui.shapeNodesCannotContainOrdinaryChildrenCreateAGroup");
-  n.children=(r.children??[]).map(c=>read(c,depth+1));if(r.mask)n.mask=read(r.mask,depth+1);return n;
+  n.children=(r.children??[]).map(c=>read(c,depth+1));if(r.mask)n.mask=read(r.mask,depth+1);
+  if(r.groupControls){const bindings=sanitizeGroupControls(n,r.groupControls);if(bindings.length)n.groupControls=bindings;}
+  return n;
  }
  const p=project();p.root=read(raw.root,0);
  if(raw.engineShaderModules){p.engineShaderModules={};for(const [id,module]of Object.entries(raw.engineShaderModules)){if(!POST_EFFECTS.some(effect=>effect.id===id)||module.effectId!==id)throw Error('Invalid postprocess Shader binding');validateEngineShader(module);p.engineShaderModules[id]=structuredClone(module);}}

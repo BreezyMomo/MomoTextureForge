@@ -24,6 +24,12 @@ Loaded cards and thumbnails are reused. Favoriting, canvas parameter edits, rena
 
 When the search field contains text, **×** appears on the right. Click it to clear the query and continue typing; the current browse mode and category filters stay selected.
 
+Sidebar and manager searches rank names and aliases ahead of category matches. Separate search terms with spaces. In **All** or **Animated** with no category restriction, a sidebar search such as “shockwave” also returns matching editable examples. Click an example to open a separate copy. Recover the previous canvas under **File → Recent drafts**. **+ Add** on a graphic card still inserts an instance into the current editing context.
+
+Use **All uses** beside categories to find skill bursts, trails, dissolve, UI lighting or environment effects. Combine these filters with Animated, Favorites, categories and search. Select **All uses** to clear the use filter. Choose **Compact thumbnails** in the view menu to fit more graphics in the panel.
+
+Hover over an animated thumbnail or focus it with the keyboard for a moving preview. Only one thumbnail plays at a time. Moving away or switching tabs stops playback. The system reduced-motion preference keeps previews still. Hovering never initiates a remote resource download.
+
 Browse **All / Favorites / Recent / Animated**, regardless of whether a resource is an image, formula, or composition. Recent contains up to 24 previewed or added graphics, most recently used first. Animated includes time-based graphics, keyframe animation, and UV motion, with a play icon in the upper-left corner of each card and a localized tooltip. Graphic categories remain multiselect: any selected category matches, combined with the active browse mode and search. All or deselecting the last category clears the category restriction. Language changes retain selection; filters never change graphic content.
 
 The built-in library has 17 categories based on appearance and use. The library and left list share the same categories and order:
@@ -63,7 +69,7 @@ If an older list contains retired graphics or missing dependencies, the editor b
 ## 2. Trial editing and saving copies
 
 - A library card's **Edit [name]** opens the resource editor. Changes to built-in resources are normally saved as your own new resource.
-- Click a graphics-list **thumbnail** to trial-edit it. **Return to canvas** restores the original canvas; **Add to canvas** creates an instance.
+- Click a sidebar **thumbnail** to trial-edit it. During a trial, the sidebar’s **+ Add** adds another graphic to the trial. **Add to canvas** inserts the trial result into the main canvas. **Return to canvas** leaves the trial without inserting anything. The manager’s **Add directly to canvas** always places the card’s graphic on the main canvas.
 - **Save changes** publishes a personal resource version. **Save current preview as resource** keeps an independent result. Built-in and remote edits become personal copies. Existing canvas instances are unchanged.
 - **More → Rename resource** updates a personal resource; built-in and remote resources are saved as personal copies. Existing instance names remain unchanged.
 
@@ -101,7 +107,7 @@ Personal resources come from the local folder you have opened. You can create wi
 
 1. In desktop Chrome / Edge, open **Graphics library → Resource management → Library folder**, select **Open library folder…** and grant read/write access.
 2. Select **Open this library** for a folder with `index.json`, or name a new library and select **Create library**.
-3. The graphics list immediately shows that folder's personal resources. Opening another folder shows its library without copying or merging the previous one.
+3. The library sidebar and manager both show the personal resources from this folder. Opening another folder shows its library without copying or merging the previous one.
 4. Creating, importing and publishing versions write directly to the current folder. **Close library** only removes the connection. **Delete resource** also removes its ZIPs, thumbnails and historical versions; files still referenced by other library entries are preserved. Changing, closing or deleting library resources leaves existing canvas copies unchanged.
 
 At startup, personal resources, remote downloads or lists saved by an older browser version trigger an upgrade dialog. Open a local library and the tool automatically saves complete packages and dependencies, verifies every package by reading it back, then removes the migrated browser resources and old list. Failure or cancellation keeps unmigrated originals for a later retry. Personal parameters, colors, effects, animation, names and aliases are preserved. Identical resources are reused; content conflicts stop the operation with an explanation.

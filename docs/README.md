@@ -13,6 +13,8 @@
 | 使用方式 | 先读这里 |
 | --- | --- |
 | 在网页中创作 | [快速上手](01-quick-start.md)，再按下表查参数与工作流程 |
+| 拆解一段技能动画 | 从[碎晶或护盾示例](13-effect-presets.md#完整技能组合)进入[特效动画工作区](11-workspace-layout.md)，再调整[标记与关键帧](06-animation.md) |
+| 检查特效交付 | 先看[叠加、粒子、拖尾与溶解](07-normal-and-material.md#6-特效测试工作区)，再查[循环与接缝](08-export.md#检查时间循环和空间接缝)和图集预算 |
 | 让AI创作或读取作品 | [AI三步连接](10-ai-and-help.md)；已有项目ZIP可走[离线工具](../AI_AUTHORING_CLI.md) |
 | 修改工具或扩展Shader | [开发入口](development.md)、[Shader职责规范](../skills/texture-forge-author/references/shader-architecture.md)、[MCP能力](mcp-capabilities.md) |
 
