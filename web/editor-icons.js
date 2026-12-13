@@ -1,5 +1,13 @@
 // Shared geometry for editor controls. Icons carry no translated text or project data.
 const paths={
+ layers:'m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+ download:'M12 3v12M7 10l5 5 5-5M3 15v5h18v-5',
+ copy:'M9 9h12v12H9ZM5 16H3V3h13v2',
+ folderPlus:'M3 7V4h7l2 3h9v13H3ZM9 14h6m-3-3v6',
+ flag:'M5 21V4m0 1c5-5 8 4 15-1v10c-7 4-11-5-15 0',
+ radial:'M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3',
+ ring:'M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0Z',
+ disc:'M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0ZM11 12a1 1 0 1 1 2 0 1 1 0 1 1-2 0Z',
  star:'m12 3 2.9 5.9 6.5 1-4.7 4.6 1.1 6.5L12 18l-5.8 3 1.1-6.5-4.7-4.6 6.5-1Z',
  lock:'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
  play:'m8 4 12 8-12 8Z',pause:'M8 4v16M16 4v16',

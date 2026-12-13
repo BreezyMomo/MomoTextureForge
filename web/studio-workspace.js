@@ -22,8 +22,9 @@ function label(e,key){
 function atlasPanel(api){
  const panel=make('details','studio-atlas'),summary=make('summary'),heading=make('strong'),dims=make('span');
  summary.append(heading,dims);panel.append(summary);
- const info=make('div','studio-stats'),meter=make('meter'),budget=make('div','studio-budget');
+ const info=make('div','studio-stats'),meter=make('meter'),budget=make('span','studio-budget');
  meter.min=0;meter.max=100;
+ const settings=make('details','studio-atlas-settings'),caption=make('summary');
  const fields=make('div','studio-pair');
  function number(key,max){
   const field=make('label'),name=make('span'),input=make('input');
@@ -66,7 +67,9 @@ function atlasPanel(api){
  }));
  const generate=button('ui-action-quiet',drawGrid),open=button('ui-action-quiet',api.openAtlas);
  actions.append(generate,open);
- panel.append(info,meter,budget,fields,apply,gridBox,hint,actions);
+ caption.append(budget);
+ settings.append(caption,meter,fields);
+ panel.append(gridBox,info,hint,actions,settings,apply);
  $('selected-heading').before(panel);
  function stop(){serial++;working=false;}
  function updateButtons(){
@@ -90,6 +93,8 @@ function atlasPanel(api){
   meter.setAttribute('aria-label',budget.textContent);
   width.name.textContent=uiText('studio.size');width.input.value=o.width;
   columns.name.textContent=uiText('studio.layoutColumns');columns.input.value=o.columns;
+  caption.title=width.name.textContent+' · '+columns.name.textContent;
+  if(!valid)settings.open=true;
   apply.hidden=!recommended||recommended.frameWidth===plan.frameWidth&&recommended.columns===plan.columns;
   if(!apply.hidden)apply.textContent=uiText('studio.preflightApply')+' · '+recommended.frameWidth+' px / '+recommended.columns+' × '+recommended.rows;
   open.textContent=uiText('studio.preflightDetails');updateButtons();
@@ -100,7 +105,7 @@ function atlasPanel(api){
   const factor=Math.min(1,72/Math.max(frameWidth,frameHeight),1024/Math.max(plan.width,plan.height));
   const w=Math.max(1,Math.round(frameWidth*factor)),h=Math.max(1,Math.round(frameHeight*factor));
   grid.width=columns*w;grid.height=rows*h;grid.hidden=false;
-  gridBox.style.maxWidth=210*grid.width/grid.height+'px';playhead(progress,seconds);
+  gridBox.style.setProperty('--atlas-ratio',grid.width/grid.height);playhead(progress,seconds);
   const ctx=grid.getContext('2d');let renderer;
   working=true;hint.textContent='';updateButtons();
   try{
@@ -122,7 +127,7 @@ function atlasPanel(api){
   const studio=!!timeline?.querySelector('.dock-stack:has([data-panel-tab="nodes"]) [data-panel-tab="library"]');
   const next=api.selection();
   if(studio!==lastStudio){panel.open=studio;lastStudio=studio;}
-  else if(next!==selection&&next!==api.project().root.id)panel.open=false;
+  else if(next!==selection&&next!==api.project().root.id&&grid.hidden)panel.open=false;
   selection=next;
   if(!timeline&&working){stop();grid.hidden=true;updateButtons();}
  }
@@ -155,8 +160,11 @@ export function installStudio(api){
  }
  const focus=button('studio-focus-button ui-action-quiet',toggleFocus);focus.append(editorIcon('expand'));
  document.querySelector('.canvas-zoom-controls').append(focus);
- const timeline=$('open-docked-timeline');
- document.querySelector('.tree-timeline').append(timeline);
+ const timeline=$('open-docked-timeline'),transport=document.querySelector('.tree-timeline');
+ transport.append(timeline);
+ // Keep navigation and transport reachable when the editor is docked or floating.
+ const strip=make('div','studio-transport'),tools=$('preview-2d-toolbar');
+ tools.before(strip);strip.append(tools,transport);
  $('canvas-display-menu').querySelector('.canvas-dropdown-panel').append($('preview-hint'));
  for(const px of [32,64,128])$('zoom').append(new Option(px+' px','px'+px));
  function focusLabel(){

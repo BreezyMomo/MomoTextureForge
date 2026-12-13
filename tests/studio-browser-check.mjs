@@ -54,6 +54,13 @@ try{
  await page.waitForFunction(()=>document.querySelector('[data-animation-cursor]').value==='7');
  await $('.studio-beat').nth(2).click();
  await page.waitForFunction(()=>document.querySelector('[data-animation-cursor]').value==='12');
+ assert.equal(await $('.studio-beat[aria-current="time"]').innerText(),'命中');
+ assert.equal(await $('.animation-tick[aria-current="time"]').innerText(),'12');
+ await $('.studio-beat').nth(3).click();
+ await page.waitForFunction(()=>document.querySelector('[data-animation-cursor]').value==='32');
+ assert.equal(await $('.studio-beat[aria-current="time"]').innerText(),'消散');
+ await $('.studio-beat').nth(2).click();
+ await page.waitForFunction(()=>document.querySelector('[data-animation-cursor]').value==='12');
  await shot('frost-1366');
  await page.setViewportSize({width:1600,height:960});await shot('frost');
  await $('.studio-units').selectOption('seconds');

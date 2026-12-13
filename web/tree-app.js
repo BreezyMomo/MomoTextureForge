@@ -332,10 +332,17 @@ function select(id,keepTimeline=false){selectionAnchor=id;setSelection(id===stat
 function renameTreeNode(id,name){if(busy||!name?.trim())return;edit(()=>{const n=find(state.root,id)?.node;if(n)n.name=name.trim().slice(0,80);});}
 
 function deleteTreeNode(id){edit(()=>{const parent=find(state.root,id)?.parent;deleteSelection(state.root,[id]);selectedIds=new Set([...selectedIds].filter(key=>find(state.root,key)));if(!find(state.root,selected)){selected=[...selectedIds].at(-1)??parent?.id??state.root.id;selectionPrimary=selected;if(selected!==state.root.id)selectedIds.add(selected);}});}
+function graphicNodeIcon(type){
+ if(type==='Circle')return 'disc';
+ if(type==='Ring'||type==='Halo')return 'ring';
+ if(type==='Star')return 'star';
+ if(['GlintSpark','SpikeBurst','NovaBurst','Snowflake'].includes(type))return 'radial';
+ return 'shape';
+}
 function tree(renderShortcuts=true){
  const root=$('node-tree');root.classList.remove('node-sort-active');root.onclick=e=>{if(e.target===root)select(state.root.id);};root.setAttribute('aria-multiselectable','true');
  let count=0;walk(state.root,()=>count++);const rows=[];
- function row(n,depth=0,mask=false){const branch=n.children.length>0||!!n.mask,expanded=!collapsedNodes.has(n.id);rows.push({id:n.id,name:n.name,depth,branch,expanded,selected:selectedIds.has(n.id),primary:n.id===selected,enabled:n.enabled,icon:mask||['mask','inverseMask'].includes(n.blend)?'mask':n.kind==='group'?'group':isImage(n.type)?'image':'shape',blend:!mask&&n.blend!=='over'?({add:'+',max:'↑',multiply:'×',subtract:'−',screen:'◩',difference:'≠',overlay:'▧',softlight:'◒',dodge:'☀',mask:'◐',inverseMask:'◑'}[n.blend]??''):'',animated:graphicIsAnimated({root:n}),pinned:!!nodeShortcuts.get(n.id).length,shortcuts:n.id===selected&&selectedIds.size===1&&!!nodeShortcuts.get(n.id).length});if(expanded){n.children.forEach(c=>row(c,depth+1));if(n.mask)row(n.mask,depth+1,true);}}
+ function row(n,depth=0,mask=false){const branch=n.children.length>0||!!n.mask,expanded=!collapsedNodes.has(n.id);rows.push({id:n.id,name:n.name,depth,branch,expanded,selected:selectedIds.has(n.id),primary:n.id===selected,enabled:n.enabled,icon:mask||['mask','inverseMask'].includes(n.blend)?'mask':n.kind==='group'?'group':isImage(n.type)?'image':graphicNodeIcon(n.type),blend:!mask&&n.blend!=='over'?({add:'+',max:'↑',multiply:'×',subtract:'−',screen:'◩',difference:'≠',overlay:'▧',softlight:'◒',dodge:'☀',mask:'◐',inverseMask:'◑'}[n.blend]??''):'',animated:graphicIsAnimated({root:n}),pinned:!!nodeShortcuts.get(n.id).length,shortcuts:n.id===selected&&selectedIds.size===1&&!!nodeShortcuts.get(n.id).length});if(expanded){n.children.forEach(c=>row(c,depth+1));if(n.mask)row(n.mask,depth+1,true);}}
  state.root.children.forEach(c=>row(c));if(state.root.mask)row(state.root.mask,0,true);
  const path=[];let entry=find(state.root,selected);while(entry){if(entry.node!==state.root)path.unshift({id:entry.node.id,name:entry.node.name});entry=entry.parent?find(state.root,entry.parent.id):null;}
  treeView.update({rows,count:count-1,path,componentName:componentPreview?.name??null,actions:{
@@ -888,8 +895,18 @@ editorHandlers("show-pivot").change=drawGuides;
 editorHandlers("retry-render").click=()=>{try{materialPreview?.destroy();materialPreview=null;effectPreview?.destroy();effectPreview=null;if(renderer.gl.isContextLost()){renderer.destroy();renderer=new TreeRenderer(document.createElement('canvas'));watchContext();}else renderer.clearCache();requestRender();}catch(e){showRenderError(e.message);}};
 $('animation-panel').ontoggle=()=>requestRender();
 
-editorHandlers("tile-preview").click=()=>{tiled=!tiled;$('tile-preview').setAttribute('aria-pressed',String(tiled));requestRender();};
-editorHandlers("tile-grid").change=()=>{const value=Number($('tile-grid').value);if(![2,3,4].includes(value))return;tileGrid=value;tiled=true;$('tile-preview').setAttribute('aria-pressed','true');requestRender();};
+function setTiledPreview(enabled){
+ tiled=enabled;
+ $('tile-preview').setAttribute('aria-pressed',String(tiled));
+ canvasToolbar?.sync();
+ requestRender();
+}
+editorHandlers("tile-preview").click=()=>setTiledPreview(!tiled);
+editorHandlers("tile-grid").change=()=>{
+ const value=Number($('tile-grid').value);
+ if(![2,3,4].includes(value))return;
+ tileGrid=value;setTiledPreview(true);
+};
 editorHandlers("play-duration").change=()=>{const value=$('play-duration').valueAsNumber;if(!Number.isFinite(value)||value<=0){$('play-duration').value=state.output.seconds;return;}edit(()=>state.output.seconds=Math.max(.05,Math.min(600,value)));};
 editorHandlers("restart-play").click=()=>{seekAnimationScope(animationEditor.getScope(),0);$('play').click();};
 syncPlaybackButton();editorHandlers("play").click=()=>{if(animationEditMode==='base'){animationEditMode='normal';inspector();}if(!playing&&animationEditor.getScope()!==state.root.id&&!localAnimationPreview)localAnimationPreview={id:animationEditor.getScope(),time:animationClock(animationEditor.getScope()).progress};playing=!playing;syncPlaybackButton();requestRender();};let last=performance.now();function tick(now){const dt=(now-last)/1000;last=now;if(playing&&!busy){formulaSeconds+=dt;if(localAnimationPreview)localAnimationPreview.time=(localAnimationPreview.time+dt/state.output.seconds)%1;else time=(time+dt/state.output.seconds)%1;requestRender();}requestAnimationFrame(tick);}requestAnimationFrame(tick);

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { EditorPanelsView } from "./editor-react-panels.tsx";
+import { EditorIcon } from "./editor-react-tree.tsx";
 import {
   createViewStore,
   dispatchEditorEvent,
@@ -142,7 +143,8 @@ function EditorHeader() {
     <header className="tree-header" data-react-chrome="nova">
       <div className="tree-brand">
         <strong>
-          MOMO <span>TEXTURE FORGE</span>
+          <EditorIcon name="layers" />
+          Momo <span>TextureForge</span>
         </strong>
         <ProjectName />
       </div>
@@ -204,7 +206,6 @@ function EditorHeader() {
             {uiText("editor.canvasSettings")}
           </Button>
         )}
-        <Button id="export-now">{uiText("editor.export")}</Button>
       </div>
       <div
         className="tree-resource-actions"
@@ -303,6 +304,10 @@ function EditorHeader() {
             {uiText("editor.giteeRepository")}
           </DropdownMenuItem>
         </HeaderMenu>
+        <Button id="export-now">
+          <EditorIcon name="download" />
+          {uiText("editor.export")}
+        </Button>
       </div>
       <input type="file" id="project-file" accept=".json,.zip" hidden />
       <input

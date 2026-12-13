@@ -22,7 +22,19 @@ try{
  const before=await saved();
  // Use native keyboard selection: selectOption dispatches change even when the
  // value is unchanged, masking the exact repeat-selection bug this guards.
- async function repeatCustom(){for(let i=0;i<2;i++){const stored=await saved();await ratio.focus();await ratio.press('End');assert.equal(await quick.locator('[role=dialog]').isVisible(),true);assert.notEqual(await ratio.inputValue(),'custom');assert.equal(await saved(),stored);await quick.getByRole('button',{name:'取消',exact:true}).click();}}
+ const picker=await ratio.evaluate(e=>getComputedStyle(e).appearance==='base-select');
+ async function repeatCustom(){
+  for(let i=0;i<2;i++){
+   const stored=await saved();await ratio.focus();
+   // A customizable select moves focus into its picker before accepting End.
+   if(picker)await page.keyboard.press('Space');
+   await page.keyboard.press('End');
+   if(picker)await page.keyboard.press('Enter');
+   assert.equal(await quick.locator('[role=dialog]').isVisible(),true);
+   assert.notEqual(await ratio.inputValue(),'custom');assert.equal(await saved(),stored);
+   await quick.getByRole('button',{name:'取消',exact:true}).click();
+  }
+ }
  await repeatCustom();await ratio.selectOption('custom');assert.equal(await saved(),before);
  await quick.getByLabel('宽',{exact:true}).fill('5');await quick.getByLabel('高',{exact:true}).fill('0');await quick.getByRole('button',{name:'应用比例',exact:true}).click();assert.equal(await quick.locator('[role=alert]').isVisible(),true);assert.equal(await saved(),before);
  await quick.getByLabel('宽',{exact:true}).fill('20');await quick.getByLabel('高',{exact:true}).fill('1');await quick.getByRole('button',{name:'应用比例',exact:true}).click();assert.equal(await quick.locator('[role=alert]').isVisible(),true);assert.equal(await saved(),before);await quick.getByLabel('宽',{exact:true}).fill('5');

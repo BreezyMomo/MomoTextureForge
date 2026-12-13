@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { uiText } from "./ui-language.js";
 import {
   NodeTree,
+  EditorIcon,
   NodeCount,
   Breadcrumbs,
   ComponentNavigation,
@@ -19,7 +20,8 @@ export function EditorPanelsView({ panels }: { panels: EditorPanels }) {
             <button id="add-shape">
               <span data-i18n="editor.shape">{uiText("editor.shape")}</span>
             </button>
-            <button id="add-group">
+            <button id="add-group" title={uiText("editor.group")}>
+              <EditorIcon name="folderPlus" />
               <span data-i18n="editor.group">{uiText("editor.group")}</span>
             </button>
             <button
@@ -31,12 +33,14 @@ export function EditorPanelsView({ panels }: { panels: EditorPanels }) {
                 {uiText("editor.wrapAllInGroup")}
               </span>
             </button>
-            <button id="duplicate">
+            <button id="duplicate" title={uiText("common.duplicate")}>
+              <EditorIcon name="copy" />
               <span data-i18n="common.duplicate">
                 {uiText("common.duplicate")}
               </span>
             </button>
-            <button id="delete">
+            <button id="delete" title={uiText("common.delete")}>
+              <EditorIcon name="trash" />
               <span data-i18n="common.delete">{uiText("common.delete")}</span>
             </button>
             <small

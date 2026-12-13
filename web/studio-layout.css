@@ -168,3 +168,171 @@
  .tree-editor .with-timeline .dock-tab{min-height:26px;padding-block:3px}
  .tree-editor .with-timeline #node-animation-editor .animation-tools :is(button,select,input){min-height:24px}
 }
+
+/* Tool and document identity */
+.tree-editor .tree-header .tree-brand strong{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:16px;font-weight:500;letter-spacing:-.4px}
+.tree-editor .tree-header .tree-brand strong span{font-weight:700}
+.tree-editor .tree-header .tree-brand strong .editor-icon{width:25px;height:25px;color:var(--ui-accent-text);margin-right:3px}
+:root[data-palette-roles] .tree-editor .tree-header .tree-brand strong{color:var(--ui-text)}
+.tree-editor .tree-header .tree-brand strong::after{content:"";margin-left:11px;width:1px;height:18px;background:var(--ui-line)}
+:root[data-momo-workbench] .tree-editor .tree-header[data-react-chrome=nova] #export-now[data-slot]{
+ background:var(--ui-accent);color:var(--ui-on-accent);border-color:transparent;border-radius:var(--ui-control-radius);font-weight:600;gap:6px
+}
+:root[data-momo-workbench] .tree-editor .tree-header[data-react-chrome=nova] #export-now[data-slot]:hover{background:var(--ui-accent-hover)}
+.tree-header #export-now .editor-icon{width:16px;height:16px}
+@media(min-width:1200px){
+ .tree-editor .tree-header{gap:13px;padding:10px 16px;min-height:56px}
+ .tree-editor .tree-header .tree-tool-actions{margin-left:0}
+ .tree-editor .tree-header .tree-brand{gap:7px}
+}
+@media(max-width:1210px){
+ .tree-editor .tree-header .tree-brand strong{font-size:14px}
+ .tree-editor .tree-header .tree-brand strong .editor-icon{width:20px;height:20px}
+}
+@media(max-width:780px){
+ .tree-editor .tree-header .tree-brand strong::after{display:none}
+}
+
+/* Refined docking uses one border between planes. Preserve the entire resize target. */
+:root[data-interface-style=refined] .tree-workspace.dock-workspace{padding:0}
+:root[data-interface-style=refined] .tree-workspace .dock-stack{border-color:var(--ui-line-soft);border-radius:var(--ui-pane-radius)}
+:root[data-interface-style=refined] .tree-workspace .dock-panel-body,
+:root[data-interface-style=refined] .tree-workspace .dock-stack-header{background:var(--ui-panel)}
+:root[data-interface-style=refined] .tree-workspace .dock-stack-header{height:max(38px,var(--momo-dock-height));border-color:var(--ui-line)}
+:root[data-interface-style=refined] .tree-workspace .dock-stack-actions button{color:var(--ui-subtle)}
+:root[data-interface-style=refined] .tree-workspace .dock-tab{font-size:13px}
+:root[data-interface-style=refined][data-tab-style=segmented] .tree-workspace .dock-tabs .dock-tab[aria-selected=true]{
+ color:var(--ui-navigation);background:var(--ui-navigation-bg);font-weight:600
+}
+:root[data-interface-style=refined][data-tab-style=segmented] .tree-workspace .dock-tabs .dock-tab[aria-selected=true]:only-child{
+ background:transparent;color:var(--ui-text);border-color:transparent;box-shadow:none
+}
+:root[data-interface-style=refined] #canvas-stage.checker{
+ background-color:#10131b;background-image:conic-gradient(#141822 25%,transparent 0 50%,#141822 0 75%,transparent 0);
+}
+.tree-editor .dock-workspace .tree-preview #canvas-stage{border-color:var(--ui-line-soft)}
+.tree-editor .dock-workspace .tree-preview .preview-heading{min-height:30px}
+.tree-editor .dock-workspace .tree-preview .preview-heading :is(select,.studio-compare button){font-size:12px}
+.tree-editor .dock-workspace .tree-preview #preview-title{font-size:13px}
+.tree-editor .dock-workspace .tree-preview .preview-actions button{font-size:12px}
+:root[data-palette-roles] .tree-editor .tree-preview .tree-timeline{border:0;border-top:1px solid var(--ui-line);padding:4px 0 0;border-radius:0}
+:root[data-palette-roles] .tree-editor .tree-timeline #play{
+ display:flex;align-items:center;justify-content:center;gap:5px;background:var(--ui-accent);color:var(--ui-on-accent);border-color:transparent;border-radius:var(--ui-control-radius)
+}
+:root[data-palette-roles] .tree-editor .tree-timeline #play:hover{box-shadow:inset 0 0 0 2px var(--ui-on-accent)}
+:root[data-palette-roles] .tree-editor .tree-timeline #play[aria-pressed=true]{background:var(--ui-navigation-bg);color:var(--ui-navigation);border-color:var(--ui-navigation)}
+:root[data-palette-roles] .tree-editor .tree-timeline #play svg{fill:currentColor}
+:root[data-palette-roles] .tree-editor .tree-timeline #play[aria-pressed=true] svg{fill:none;stroke-width:3}
+
+/* On wide animation panes, reserve a rail for tools rather than covering any canvas pixels. */
+.studio-transport{display:flex;flex-direction:column;flex:none;gap:4px}
+@supports (position-anchor:--artboard) {
+ .tree-editor .with-timeline #dock-content-canvas{container-type:size;anchor-scope:--artboard}
+ @container canvas-pane (min-width:720px) and (min-height:380px){
+  .tree-editor .with-timeline #canvas-stage:not(.material-mode,.effect-mode){width:calc(100% - 50px);margin-left:50px;anchor-name:--artboard}
+  .tree-editor .with-timeline .studio-transport{flex-direction:row;align-items:center;gap:10px}
+  .tree-editor .with-timeline .studio-transport .canvas-tools{
+   position:absolute;position-anchor:--artboard;top:anchor(top);left:calc(anchor(left) - 50px);align-items:center;flex-direction:column;
+   padding:4px;gap:4px;background:var(--ui-panel);border:1px solid var(--ui-line);border-radius:var(--ui-module-radius)
+  }
+  .tree-editor .with-timeline .canvas-mode-group{flex-direction:column;gap:4px;padding:0;background:transparent}
+  .tree-editor .with-timeline .canvas-tools .canvas-tool-label{display:none}
+  .tree-editor .with-timeline .canvas-tools .canvas-tool{width:31px;min-height:32px;padding:5px;justify-content:center}
+  .tree-editor .with-timeline .tree-preview .tree-timeline{border:none;padding:0;flex:1}
+  .tree-editor .with-timeline .canvas-views{flex-wrap:nowrap}
+ }
+}
+
+/* Creation and layer actions: leave room for node names, even with a nested hierarchy. */
+.tree-editor .node-action-toolbar .editor-icon{width:16px;height:16px;flex:none}
+.tree-editor .node-action-toolbar :is(#add-group,#duplicate,#delete){
+ display:inline-flex;align-items:center;justify-content:center;gap:4px
+}
+.tree-editor .node-action-toolbar :is(#add-group,#duplicate,#delete) span{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+}
+.tree-editor .node-action-toolbar #add-group{flex:0 0 30px;padding:4px;background:transparent;border-color:transparent;color:var(--ui-muted)}
+.tree-editor .node-action-toolbar #add-group:hover{background:var(--ui-hover);color:var(--ui-text)}
+:root[data-interface-style=refined] .tree-editor .node-action-toolbar #add-shape{background:var(--ui-navigation-bg);color:var(--ui-navigation);border:0}
+:root[data-interface-style=refined] .tree-editor .node-action-toolbar #add-shape:hover{background:var(--ui-hover)}
+.tree-editor #node-tree .tree-node .tree-visibility{color:var(--ui-subtle)}
+@container layer-pane (width > 225px){
+ .tree-editor #node-tree .tree-node .tree-visibility{order:2}
+ .tree-editor #node-tree .tree-node .tree-node-delete{order:3}
+}
+.tree-editor #node-tree .tree-node .tree-node-name{font-size:13px}
+.tree-editor #node-tree .tree-node.selected .tree-node-name,.tree-editor #node-tree .tree-node.selected .tree-node-name>.editor-icon{color:var(--ui-selection)}
+.tree-editor #node-tree .tree-node .tree-node-animation{color:var(--ui-subtle)}
+.tree-editor #node-tree .tree-node .tree-node-name>.editor-icon{margin-right:3px}
+.tree-editor #node-tree .tree-node{margin-block:1px}
+.tree-editor #node-tree .tree-node:not(:hover,:focus-within) .node-drag-handle{opacity:.48}
+@media(hover:hover){
+ .tree-editor #node-tree .tree-node:not(:hover,:focus-within) .tree-node-delete{opacity:0}
+}
+@container layer-pane (min-width:210px){
+ .tree-editor .node-action-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 4px}
+ .tree-editor .node-create-actions{grid-column:1;grid-row:1}
+ .tree-editor .node-organize-actions{grid-column:1/-1;grid-row:2}
+ .tree-editor .node-edit-actions{grid-column:2;grid-row:1;gap:2px;border:none;padding:0}
+ .tree-editor .node-action-toolbar .node-edit-actions button{width:28px;padding:3px}
+ .tree-editor .node-action-toolbar #node-count{margin-inline:4px}
+}
+@container layer-pane (min-width:210px) and (max-width:240px){
+ .tree-editor .node-action-toolbar .node-edit-actions #node-count{font-size:10px;margin:0}
+ .tree-editor .node-action-toolbar #add-shape{padding-inline:3px}
+}
+
+/* Atlas remains visible beside the object being edited; settings stay in the disclosure. */
+.tree-editor .studio-atlas{padding:0 0 8px;border:none;border-radius:0;border-bottom:1px solid var(--ui-line);background:transparent}
+.tree-editor .studio-atlas>summary{font-size:13px;font-weight:500;line-height:24px}
+.tree-editor .studio-atlas:not(.over-budget)>summary span{font-size:12px;color:var(--ui-muted);font-weight:400}
+.tree-editor .studio-atlas .studio-stats{text-align:center;font-variant-numeric:tabular-nums;color:var(--ui-muted);line-height:18px}
+.tree-editor .studio-atlas .studio-grid-box{max-width:calc(clamp(144px,23vh,248px) * var(--atlas-ratio,1))}
+.tree-editor .studio-atlas .studio-atlas-settings summary{padding:3px 0;color:var(--ui-muted);font-size:12px}
+.tree-editor .studio-atlas .studio-budget{display:inline;float:none;color:inherit;font-weight:normal}
+.tree-editor .studio-atlas.over-budget .studio-atlas-settings summary{color:var(--ui-danger)}
+.tree-editor .studio-atlas .studio-grid-actions{gap:4px;margin:3px 0}
+.tree-editor .studio-atlas .studio-grid-actions button{min-height:25px;padding:3px 5px}
+.tree-editor .studio-atlas .studio-grid-actions button:first-child{background:var(--ui-navigation-bg);color:var(--ui-navigation)}
+.tree-editor .studio-atlas .studio-grid-actions button:hover:not(:disabled){background:var(--ui-hover)}
+.tree-editor .studio-atlas .studio-grid-actions button:disabled{opacity:.6}
+.tree-editor .studio-atlas .studio-atlas-grid{background:#080e18}
+.tree-editor .studio-atlas .studio-cell{box-shadow:inset 0 0 0 2px var(--ui-selection)}
+.tree-editor .with-timeline .tree-inspector #selected-heading{font-size:14px}
+.tree-editor .with-timeline .tree-inspector #selected-path{color:var(--ui-muted)}
+
+/* Typography and contrast remain tied to actual selected nodes and sampled time. */
+#node-animation-editor .animation-track{grid-template-columns:clamp(190px,19%,330px) minmax(160px,1fr)}
+#node-animation-editor .animation-tracks{background:var(--ui-inset);border-top:1px solid var(--ui-line)}
+#node-animation-editor .animation-track-name{background:var(--ui-panel);color:var(--ui-muted);font-size:12px}
+#node-animation-editor .animation-track.selected .animation-track-name{background:var(--ui-selection-surface);color:var(--ui-selection)}
+#node-animation-editor .animation-track.selected .animation-track-name>button:nth-child(2){color:var(--ui-selection);font-weight:600}
+#node-animation-editor .animation-ruler .animation-track-name{font-weight:600;color:var(--ui-text)}
+#node-animation-editor .animation-ruler .animation-lane{background:var(--ui-inset)}
+#node-animation-editor .animation-ruler.with-markers .animation-lane{min-height:51px}
+#node-animation-editor .animation-ruler.with-markers .animation-tick{top:auto;bottom:4px}
+#node-animation-editor .animation-tick{z-index:2;line-height:15px;padding-inline:3px;font-size:11px;color:var(--ui-muted);background:var(--ui-inset)}
+#node-animation-editor .animation-tick[aria-current=time]{background:var(--ui-navigation-bg);color:var(--ui-navigation);border-radius:3px;font-weight:600}
+#node-animation-editor .studio-beat{
+ top:4px;bottom:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;padding:3px 7px;
+ font-weight:500;background:var(--ui-surface);color:var(--ui-muted);border:none;border-radius:4px;
+}
+#node-animation-editor .studio-beat .editor-icon{width:13px;height:13px}
+#node-animation-editor .studio-beat:hover{color:var(--ui-text);background:var(--ui-hover)}
+#node-animation-editor .studio-beat[aria-current=time]{color:var(--ui-on-accent);background:var(--ui-accent);z-index:3}
+#node-animation-editor .animation-playhead{background:var(--ui-playhead);width:1px;pointer-events:none}
+#node-animation-editor .animation-track:not(.animation-ruler) .animation-playhead:before{content:none}
+#node-animation-editor .animation-ruler.with-markers .animation-playhead{top:27px}
+#node-animation-editor .animation-ruler.with-markers .animation-playhead:before{
+ content:"";position:absolute;top:0;left:-4px;width:9px;height:5px;background:var(--ui-playhead);border:0;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)
+}
+#node-animation-editor .animation-key{font-size:17px}
+#node-animation-editor .animation-key:focus-visible{outline-offset:-1px}
+#node-animation-editor [data-animation-cursor]{font-variant-numeric:tabular-nums;color:var(--ui-control)}
+#node-animation-editor .animation-interval:not(.readonly){border-radius:3px;font-variant-numeric:tabular-nums}
+@media(max-height:820px){
+ :root[data-interface-style=refined][data-density=compact] .tree-workspace .dock-stack-header{height:34px}
+ #node-animation-editor .animation-ruler.with-markers .animation-lane{min-height:45px}
+ #node-animation-editor .studio-beat{min-height:18px;top:2px;padding-block:2px}
+ #node-animation-editor .animation-ruler.with-markers .animation-playhead{top:23px}
+}

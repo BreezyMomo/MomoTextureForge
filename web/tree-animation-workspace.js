@@ -4,6 +4,7 @@ import {normalizeDashPattern} from './sketch-options.js';
 import {messageError} from './message-catalog.js';
 import {uiText,uiFormat,uiError} from './ui-language.js';
 import {beats} from './motion-markers.js';
+import {editorIcon} from './editor-icons.js';
 import {retimeKeys,tickLabel,timingScale} from './motion-timing.js';
 import {intervalProjection} from './animation-intervals.js';
 import {find,localClock,pathGet,keyValue,animationType,ANIMATION_ENUMS,ANIMATION_BOOLS,fieldSpec,walk} from './tree-model.js';
@@ -132,11 +133,12 @@ export function createAnimationWorkspace(host,api){
    t=Math.round(t*scale())/scale();
    if(t>1||t<start||t>start+1/zoom||i&&t===Math.round((start+(i-1)/ticks/zoom)*scale())/scale())continue;
   }
-  const tick=el('span',display(t),'animation-tick');tick.style.left=pos(t)+'%';if(pos(t)<3||pos(t)>97)tick.style.transform=pos(t)<3?'none':'translateX(-100%)';ruler.lane.append(tick);
+  const tick=el('span',display(t),'animation-tick');tick.dataset.at=t;tick.style.left=pos(t)+'%';if(pos(t)<3||pos(t)>97)tick.style.transform=pos(t)<3?'none':'translateX(-100%)';ruler.lane.append(tick);
  }
  for(const marker of r.markers??[]){
   if(pos(marker.at)<0||pos(marker.at)>100)continue;
   const tag=button(uiText('studio.beat.'+marker.beat),()=>seek(marker.at));tag.className='studio-beat';
+  tag.prepend(editorIcon('flag'));tag.dataset.at=marker.at;
   tag.onpointerdown=e=>e.stopPropagation();tag.style.left=pos(marker.at)+'%';if(pos(marker.at)>90)tag.style.transform='translateX(-100%)';ruler.lane.append(tag);
  }
  if(r.markers?.length)ruler.row.classList.add('with-markers');
@@ -202,7 +204,13 @@ export function createAnimationWorkspace(host,api){
  const hint=el('details','','studio-timing-help');hint.append(el('summary','?'),el('p',uiText('timeline.clickTheRulerToSeekDragBlueIntervalsStripedIntervalsAre'),'tree-note'));
  hint.firstChild.setAttribute('aria-label',uiText('menu.help'));host.append(hint);
  }
- host.querySelectorAll('.animation-playhead').forEach(e=>e.style.left=pos(progress())+'%');const cursor=host.querySelector('[data-animation-cursor]');if(cursor&&document.activeElement!==cursor)cursor.value=unit==='progress'?progress().toFixed(3):display(progress());
+ const current=progress(),left=pos(current)+'%';
+ host.querySelectorAll('.animation-playhead').forEach(e=>e.style.left=left);
+ for(const marker of host.querySelectorAll('.studio-beat,.animation-tick')){
+  const state=sameTime(current,+marker.dataset.at)?'time':'false';
+  if(marker.getAttribute('aria-current')!==state)marker.setAttribute('aria-current',state);
+ }
+ const cursor=host.querySelector('[data-animation-cursor]');if(cursor&&document.activeElement!==cursor)cursor.value=unit==='progress'?current.toFixed(3):display(current);
  host.onkeydown=e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.code==='Space'&&e.target.closest('button,summary'))return;const mod=e.ctrlKey||e.metaKey;if(mod&&e.key.toLowerCase()==='c'){e.preventDefault();copy();}else if(mod&&e.key.toLowerCase()==='v'){e.preventDefault();paste();}else if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();selection=[...host.querySelectorAll('.animation-key:not(.mapped)')].map(k=>({id:k.dataset.id,path:k.dataset.path,time:+k.dataset.time}));signature='';update(true);}else if(['Delete','Backspace'].includes(e.key)){e.preventDefault();deleteSelected();}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const d=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.1:snap==='frames'||unit==='frames'?1/(api.frames?.()??30):.01);if(selection.length)moveSelection(d);else seek(progress()+d);}else if(e.key==='Escape'){cancel();}else if(e.code==='Space'){e.preventDefault();api.togglePlay?.();}};
  }
  const settings=()=>structuredClone({scope:root().id,view,filter,snap,zoom,start,selection:selection.filter(s=>find(api.getRoot(),s.id)?.node.tracks[s.path]?.keys.some(k=>sameTime(k[0],s.time))),curvePath:curvePath&&find(api.getRoot(),curvePath.id)?.node.tracks[curvePath.path]?curvePath:null,folded:[...folded].filter(id=>find(api.getRoot(),id)),extraOpen});

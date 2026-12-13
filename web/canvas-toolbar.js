@@ -52,7 +52,7 @@ export function installCanvasToolbar({tiled,tileGrid}){
   $('tile-preview').querySelector('span').textContent=tiled()?uiFormat('canvas.tileSize',tileGrid()):uiText('canvas.tileShort');
   tileMenu.summary.setAttribute('aria-label',uiText('canvas.tileOptions'));tileMenu.summary.title=uiText('canvas.tileOptions');off.textContent=uiText('canvas.tileOff');tools.setAttribute('aria-label',uiText('canvas.tools'));$('zoom').setAttribute('aria-label',uiText('editor.zoom'));
  }
- $('tile-preview').addEventListener('click',sync);$('tile-grid').addEventListener('change',()=>{sync();tileMenu.details.open=false;tileMenu.summary.focus();});onLanguageChange(sync);sync();return {sync};
+ $('tile-grid').addEventListener('change',()=>{tileMenu.details.open=false;tileMenu.summary.focus();});onLanguageChange(sync);sync();return {sync};
 }
 export function installSearchClear(input,onClear){
  const wrapper=document.createElement('div');wrapper.className='graphic-search-field';input.before(wrapper);wrapper.append(input);

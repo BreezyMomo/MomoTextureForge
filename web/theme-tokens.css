@@ -16,3 +16,48 @@
 .tree-editor .graphics-dialog .graphics-card .graphics-insert:hover{background:var(--ui-selected);border-color:var(--ui-accent-text);color:var(--ui-accent-text)}
 
 /* Refined is opt-in for existing preferences; original themes retain their tokens. */
+
+/* The default studio palette is scoped to the editor. Explicit Workbench color
+   roles, other theme presets, dialog previews and artwork remain independent. */
+:root[data-appearance-theme=xuanhei][data-interface-style=refined] .tree-editor{
+ --ui-bg:#121419;
+ --ui-inset:#13151a;
+ --ui-panel:#1a1c21;
+ --ui-surface:#262930;
+ --ui-hover:#30343c;
+ --ui-line:#30333b;
+ --ui-line-soft:#2b2e35;
+ --ui-line-strong:#535966;
+ --ui-text:#edf0f5;
+ --ui-muted:#bcc3d1;
+ --ui-subtle:#a2aabc;
+ --ui-field-bg:var(--ui-surface);
+ --ui-module-bg:var(--ui-panel);
+ --ui-section-header-bg:var(--ui-panel);
+ --ui-control-radius:5px;
+ --ui-card-radius:6px;
+ --ui-module-radius:5px;
+ --ui-pane-radius:4px;
+ --ui-time-bg:#282d37;
+ --ui-time-line:#454b58;
+ --ui-time-handle:#697486;
+ --ui-time:#c5cfdf;
+ --ui-key:#f4bc6d;
+ --ui-key-selected:#fff2c7;
+ --ui-playhead:#f4bc6d;
+ --ui-control-shadow:none;
+ --ui-pane-shadow:none;
+ --ui-module-shadow:none;
+}
+:root[data-appearance-theme=xuanhei][data-interface-style=refined]:not([data-studio-overrides~=action]) .tree-editor{
+ --ui-accent:#f4bc6d;--ui-on-accent:#201504;--ui-accent-text:var(--ui-accent);--ui-accent-hover:#ffce88;
+}
+:root[data-appearance-theme=xuanhei][data-interface-style=refined]:not([data-studio-overrides~=selection]) .tree-editor{
+ --ui-selection:#f4bc6d;--ui-selection-surface:#39322a;--ui-selection-line:#8b7048;--ui-selected:var(--ui-selection-surface);
+}
+:root[data-appearance-theme=xuanhei][data-interface-style=refined]:not([data-studio-overrides~=navigation]) .tree-editor{
+ --ui-navigation:#f4bc6d;--ui-navigation-bg:#363028;
+}
+:root[data-appearance-theme=xuanhei][data-interface-style=refined]:not([data-studio-overrides~=control]) .tree-editor{
+ --ui-control:#f4bc6d;--ui-control-bg:#363028;
+}
